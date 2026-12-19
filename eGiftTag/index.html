@@ -240,7 +240,8 @@ const snow = { level: .12 };
 /* ---------- Scenes ----------
    Each one is an async function that plays on the empty stage and returns at the
    moment the gift tag should appear. To add one, write a function here; its name
-   is also the value for &a= in the URL. Add it to the list in maker.html too. */
+   is also the value for &a= in the URL. Add it to the list in maker.html too.
+   cartoons.js adds eight more. */
 const scenes = {
 
   async box() {
@@ -628,6 +629,7 @@ async function play(forced) {
   $('intro').hidden = true;
   $('reveal').hidden = true;
   stage.innerHTML = '';
+  snow.level = .12;
   let start;         // a scene can return the transform its tag should fly in from
   try {
     if (!calm) start = await scenes[choose(forced)]();
@@ -668,5 +670,6 @@ $('intro').onclick = () => {
 $('again').onclick = () => play();
 $('again').hidden = calm;
 </script>
+<script src="cartoons.js"></script>
 </body>
 </html>

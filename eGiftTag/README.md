@@ -7,6 +7,7 @@ Scan an NFC tag on a gift, tap to unwrap, and an animation reveals who it is for
 | `index.html` | The reveal page that tags open |
 | `maker.html` | Form that builds the link for each tag |
 | `taglink.js` | Scrambles and reads the links, and sets the Christmas lock dates |
+| `cartoons.js` | Eight of the fifteen animations, with their characters and sound effects |
 | `confetti.js` | [canvas-confetti](https://github.com/catdad/canvas-confetti) 1.9.3 (ISC license, © Kiril Vatev) |
 | `../.nojekyll` | At the top of the repo; tells GitHub Pages to serve the files as they are |
 
@@ -24,7 +25,7 @@ An older, readable form also works: `?t=Emma&f=Grandpa&m=Merry%20Christmas&a=tre
 - `f`: from
 - `m`: message
 - `l`: optional, replaces the words "With love from"
-- `a`: optional, forces an animation: `box`, `snow`, `fireworks`, `santa`, `tree`, `chase` or `rudolph`
+- `a`: optional, forces an animation: `box`, `snow`, `fireworks`, `santa`, `tree`, `chase`, `rudolph`, `cookies`, `sled`, `tongue`, `ginger`, `carol`, `cat`, `chimney` or `lights`
 
 Without `a`, each phone plays the animations in random order and sees all of them before any repeat.
 
