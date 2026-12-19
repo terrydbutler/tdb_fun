@@ -634,7 +634,7 @@ Object.assign(scenes, {
       <path class="cord" fill="none" stroke="#0f5132" stroke-width="5"/><g class="knot">${strands}<circle class="halo2" r="125" fill="#ffe89a" opacity="0"/><g class="twinkle" opacity=".55">${bulbs}</g></g>
       <g class="plug"><rect x="-13" y="-9" width="22" height="18" rx="4" fill="#2b1a17"/><path d="M9-4H19M9 4H19" stroke="#c9ced9" stroke-width="3"/></g>
       <rect class="night" x="-2000" y="-1500" width="4400" height="4000" fill="#03040c" opacity="0"/>
-      <g class="blinkers" fill="#fff" style="display:none"><circle cx="106" cy="472" r="7"/><circle cx="126" cy="472" r="7"/><circle cx="106" cy="472" r="2.500" fill="#000"/><circle cx="126" cy="472" r="2.500" fill="#000"/></g>
+      <g class="blinkers" fill="#fff" style="display:none"><circle cx="-7" cy="-97" r="4.500"/><circle cx="7" cy="-97" r="4.500"/><circle cx="-7" cy="-97" r="1.600" fill="#000"/><circle cx="7" cy="-97" r="1.600" fill="#000"/></g>
       <g class="neon" style="display:none" fill="none"><g stroke="#ff3d9a" opacity=".3" stroke-width="20"><path d="M-70-50L0-105L70-50V105H-70Z"/></g><path d="M-70-50L0-105L70-50V105H-70Z" stroke="#ff8cc6" stroke-width="7"/><circle cy="-62" r="10" stroke="#ffe066" stroke-width="5"/>
         <g text-anchor="middle" font-weight="bold" font-size="38" fill="#8ff5ff" stroke="#1fb6d9" stroke-width="1.500"><text y="10">FOR</text><text y="58">YOU</text></g></g>`);
     const dad = svg.get('dad'), knot = svg.get('knot'), plug = svg.get('plug'), night = svg.get('night'), twinkle = svg.get('twinkle'), neon = svg.get('neon');
@@ -675,8 +675,9 @@ Object.assign(scenes, {
     await tween(350, t => night.setAttribute('opacity', .95 * t));
     await sleep(600);
     const eyes = svg.get('blinkers');
+    pose(eyes, dad.pose);       // drawn in Dad's own space, so they always line up with his face
     for (let i = 0; i < 3; i++) { show(eyes); await sleep(260); show(eyes, i === 2); await sleep(110); }
-    await say(svg, '…oops.', 130, 420, { size: 28, ms: 800 });
+    await say(svg, '…oops.', 110, 410, { size: 28, ms: 800 });
     for (const ms of [70, 130, 50, 200, 60]) { show(neon); tone(120, 118, .06, { type: 'sawtooth', vol: .06 }); await sleep(ms); show(neon, false); await sleep(90); }
     show(neon);
     tone(120, 120, .9, { type: 'sawtooth', vol: .04 });
