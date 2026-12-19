@@ -60,7 +60,8 @@ svg { display: block; width: 100%; overflow: visible; }
 .from { font-size: 1.8rem; font-weight: bold; line-height: 1.2; }
 .msg { font-size: 1.3rem; line-height: 1.45; margin: 4px 0 18px; padding: 16px 0; border: solid #f5c542; border-width: 2px 0; white-space: pre-line; }
 .to, .from, .msg, .label { overflow-wrap: break-word; word-break: break-word; }
-#again { margin-top: 20px; padding: 12px 24px; border-radius: 99px; background: #14603a; color: #fff; font-size: 1.05rem; }
+#again { margin-top: 20px; padding: 12px 24px; border-radius: 99px; background: #14603a; color: #fff; font-size: 1.05rem; transition: opacity .4s; }
+#again:disabled { opacity: .35; cursor: default; }
 
 /* Scene pieces */
 .full { position: absolute; top: 0; bottom: 0; left: 0; right: 0; }
@@ -265,12 +266,15 @@ async function play(forced) {
   try {
     if (!calm) start = await scenes[choose(forced)]();
   } catch (e) { console.error(e); }     // whatever happens, still show the tag
+  $('again').disabled = true;
   $('reveal').hidden = false;
   $('reveal').scrollTop = 0;
   move($('card'), calm ? [{ opacity: 0 }, { opacity: 1 }]
     : [{ opacity: 0, transform: start || 'scale(.2) rotate(-12deg)' }, { opacity: 1, transform: 'none' }], 750, calm ? 'ease' : 'cubic-bezier(.3,1.5,.6,1)');
   $('card').focus({ preventScroll: true });
   jingle();
+  await sleep(3000);     // let the tag land and the confetti settle before offering another
+  $('again').disabled = false;
   playing = false;
 }
 
