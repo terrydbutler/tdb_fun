@@ -35,21 +35,6 @@ small { font-weight: 400; display: block; margin-top: 4px; }
 <label>Animation
   <select id="a">
     <option value="">Surprise me (random)</option>
-    <option value="box">Something’s alive in there</option>
-    <option value="snow">Snow globe family</option>
-    <option value="fireworks">Dad’s fireworks</option>
-    <option value="santa">Santa’s big swerve</option>
-    <option value="tree">Granny’s candlelit tree</option>
-    <option value="chase">Mrs. Claus chases Santa</option>
-    <option value="rudolph">Rudolph's sneeze</option>
-    <option value="cookies">Santa and the cookies</option>
-    <option value="sled">Sledding disaster</option>
-    <option value="tongue">Tongue stuck to the pole</option>
-    <option value="ginger">Gingerbread man</option>
-    <option value="carol">Wassailers' high note</option>
-    <option value="cat">Cat vs. tree</option>
-    <option value="chimney">Stuck in the chimney</option>
-    <option value="lights">Dad and the lights</option>
   </select></label>
 <label class="tick"><input id="open" type="checkbox"> Can be opened before Christmas</label>
 <label>Address of your gift page
@@ -66,6 +51,7 @@ small { font-weight: 400; display: block; margin-top: 4px; }
 'use strict';
 const $ = id => document.getElementById(id);
 const MAX = 850;   // safe URL length for an NTAG216 tag
+$('a').append(...animationOptions());
 $('base').value = new URL('./', location.href).href;
 
 function update() {

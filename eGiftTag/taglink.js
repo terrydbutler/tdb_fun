@@ -4,6 +4,26 @@
    tag's link. This only prevents peeking; it is not encryption. Changing how it works
    breaks tags that are already written. */
 
+// Every animation: its code in links, and its name in menus. The demo plays them in this order.
+const ANIMATIONS = [
+  ['box', 'Something’s alive in there'],
+  ['snow', 'Snow globe family'],
+  ['fireworks', 'Dad’s fireworks'],
+  ['santa', 'Santa’s big swerve'],
+  ['tree', 'Granny’s candlelit tree'],
+  ['chase', 'Mrs. Claus chases Santa'],
+  ['rudolph', 'Rudolph’s sneeze'],
+  ['cookies', 'Santa and the cookies'],
+  ['sled', 'Sledding disaster'],
+  ['tongue', 'Tongue stuck to the pole'],
+  ['ginger', 'Gingerbread man'],
+  ['carol', 'Wassailers’ high note'],
+  ['cat', 'Cat vs. tree'],
+  ['chimney', 'Stuck in the chimney'],
+  ['lights', 'Dad and the lights']
+];
+const animationOptions = () => ANIMATIONS.map(([code, name]) => new Option(name, code));
+
 // The first byte is random and scrambles the rest, so two tags for one person look unrelated.
 function scramble(bytes, salt) {
   return bytes.map((b, i) => b ^ ((salt + i * 31) & 255));

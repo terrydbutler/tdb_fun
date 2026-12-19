@@ -1,7 +1,7 @@
 'use strict';
 /* All fifteen animations, added to the scenes in index.html (which must load first).
    To add one, write another async function below that ends with handOver(), and add its
-   name to the menu in maker.html. The name is also the value for &a= in a link.
+   name to ANIMATIONS in taglink.js. The name is also the value for &a= in a link.
    Each is drawn in a 400 x 700 space that is scaled to fit the screen. Backgrounds are
    drawn far past those edges so they fill any screen shape. */
 

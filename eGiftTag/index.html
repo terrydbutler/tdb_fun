@@ -62,6 +62,8 @@ svg { display: block; width: 100%; overflow: visible; }
 .to, .from, .msg, .label { overflow-wrap: break-word; word-break: break-word; }
 #again { margin-top: 20px; padding: 12px 24px; border-radius: 99px; background: #14603a; color: #fff; font-size: 1.05rem; transition: opacity .4s; }
 #again:disabled { opacity: .35; cursor: default; }
+#demo { display: block; margin-top: 20px; }
+#demo select { display: block; width: 100%; margin-top: 6px; padding: 11px; font: 1rem Georgia, "Noto Serif", serif; color: #3a1a14; background: #fff; border: 2px solid #14603a; border-radius: 10px; }
 
 /* Scene pieces */
 .full { position: absolute; top: 0; bottom: 0; left: 0; right: 0; }
@@ -82,6 +84,7 @@ svg { display: block; width: 100%; overflow: visible; }
     <div id="toBlock"><p class="label">To</p><h1 class="to" id="to"></h1></div>
     <p class="msg" id="msg"></p>
     <div id="fromBlock"><p class="label" id="fromLabel">With love from</p><p class="from" id="from"></p></div>
+    <label id="demo" class="label" hidden>Next animation<select id="pick"></select></label>
     <button id="again">Play another one</button>
   </div>
 </main>
@@ -233,7 +236,10 @@ const params = new URLSearchParams(location.search);
 const text = key => (params.get(key) || '').trim();
 // Links hold everything in ?g=. The older readable form (?t=&f=&m=&a=) still works.
 const damaged = params.has('g') && !decodeTag(params.get('g'));
-const tag = params.has('g') ? decodeTag(params.get('g')) || {} : { t: text('t'), f: text('f'), m: text('m'), a: text('a'), l: text('l') };
+// demo.html opens this page with ?demo: made-up gift details, no lock, and a menu of animations
+const demo = params.has('demo');
+const tag = demo ? { t: 'You', f: 'Secret Santa', m: 'Your message goes here.', open: true }
+  : params.has('g') ? decodeTag(params.get('g')) || {} : { t: text('t'), f: text('f'), m: text('m'), a: text('a'), l: text('l') };
 const to = tag.t || '', from = tag.f || '', message = tag.m || '';
 const empty = !to && !from && !message;
 
@@ -264,7 +270,7 @@ async function play(forced) {
   snow.level = .12;
   let start;         // a scene can return the transform its tag should fly in from
   try {
-    if (!calm) start = await scenes[choose(forced)]();
+    if (!calm) start = await scenes[demo ? forced : choose(forced)]();
   } catch (e) { console.error(e); }     // whatever happens, still show the tag
   $('again').disabled = true;
   $('reveal').hidden = false;
@@ -297,13 +303,25 @@ function showIntro() {
 }
 showIntro();
 $('intro').onclick = () => {
-  if (!lockTime()) return play(tag.a);
+  if (!lockTime()) return demo ? playPicked() : play(tag.a);
   scolded = Date.now() + 2000;
   $('above').textContent = 'Santa saw that!';
   if (!calm) $('introGift').animate([0, -8, 8, -8, 8, 0].map(x => ({ transform: `translateX(${x}px)` })), 350);
 };
-$('again').onclick = () => play();
+$('again').onclick = () => demo ? playPicked() : play();
 $('again').hidden = calm;
+
+// Plays the chosen animation and lines up the one after it, so pressing Play repeatedly goes in order
+function playPicked() {
+  const pick = $('pick'), name = pick.value;
+  pick.selectedIndex = (pick.selectedIndex + 1) % pick.length;
+  play(name);
+}
+if (demo) {
+  $('pick').append(...animationOptions());
+  $('demo').hidden = calm;
+  $('again').textContent = 'Play';
+}
 </script>
 <script src="cartoons.js"></script>
 </body>
