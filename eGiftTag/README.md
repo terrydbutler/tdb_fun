@@ -6,19 +6,31 @@ Scan an NFC tag on a gift, tap to unwrap, and an animation reveals who it is for
 |---|---|
 | `index.html` | The reveal page that tags open |
 | `maker.html` | Form that builds the link for each tag |
+| `taglink.js` | Scrambles and reads the links, and sets the Christmas lock dates |
 | `confetti.js` | [canvas-confetti](https://github.com/catdad/canvas-confetti) 1.9.3 (ISC license, © Kiril Vatev) |
 | `../.nojekyll` | At the top of the repo; tells GitHub Pages to serve the files as they are |
 
 ## Link format
 
-`https://terrydbutler.github.io/tdb_fun/eGiftTag/?t=Emma&f=Grandpa&m=Merry%20Christmas`
+`https://terrydbutler.github.io/tdb_fun/eGiftTag/?g=SCRAMBLED`
+
+`maker.html` packs all the gift details into `g` so nobody can read them in the link. This stops casual peeking; it is not encryption.
+
+Adding `&test=1` to a link skips the Christmas countdown. To see what is on a written tag, open its link with that added.
+
+An older, readable form also works: `?t=Emma&f=Grandpa&m=Merry%20Christmas&a=tree`
 
 - `t`: to
 - `f`: from
 - `m`: message
+- `l`: optional, replaces the words "With love from"
 - `a`: optional, forces an animation: `box`, `snow`, `fireworks`, `santa`, `tree`, `chase` or `rudolph`
 
 Without `a`, each phone plays the animations in random order and sees all of them before any repeat.
+
+## Christmas lock
+
+From November 1 until the start of December 25, tags show a countdown instead of the gift. It repeats every year and uses the phone's own clock. Tick "Can be opened before Christmas" in `maker.html` to leave a gift unlocked. The dates are in `lockedUntil` in `taglink.js`.
 
 ## Publish
 
@@ -33,7 +45,7 @@ Renaming this folder, the repo or the GitHub account breaks tags that are alread
 1. On the iPhone, fill in `maker.html` and tap **Copy link**.
 2. In NFC Tools: Write > Add a record > URL / URI, and paste the link. Make sure `https://` appears only once.
 3. Tap Write and hold the top of the phone to the tag.
-4. Scan it to check. Leave the tag unlocked so it can be corrected or reused.
+4. Scan it to check. Before Christmas a good tag shows the countdown; a damaged one says so when tapped. Don't use NFC Tools' lock option, so the tag can be corrected or reused.
 
 ## Good to know
 

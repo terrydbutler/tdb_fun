@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Gift tag link maker</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
 <style>
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -13,6 +14,8 @@ main { max-width: 520px; margin: auto; }
 h1 { font: bold 1.9rem Georgia, "Noto Serif", serif; color: #b3122b; margin: 0 0 20px; }
 label { display: block; font-weight: 600; margin-bottom: 16px; }
 input, textarea, select { display: block; width: 100%; margin-top: 5px; padding: 11px; font: inherit; font-weight: 400; color: inherit; background: #fff; border: 1px solid #a98b7d; border-radius: 8px; }
+.tick { display: flex; align-items: center; gap: 10px; }
+.tick input { width: 22px; height: 22px; margin: 0; }
 #url { font-family: ui-monospace, Menlo, monospace; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
 .row > * { flex: 1 1 140px; padding: 13px; font: inherit; font-weight: 600; text-align: center; text-decoration: none; border-radius: 8px; border: 2px solid #14603a; cursor: pointer; }
@@ -27,6 +30,7 @@ small { font-weight: 400; display: block; margin-top: 4px; }
 <h1>Gift tag link maker</h1>
 <label>To <input id="t" autocomplete="off"></label>
 <label>From <input id="f" autocomplete="off"></label>
+<label>Wording above the From name (optional) <input id="l" autocomplete="off" placeholder="With love from"></label>
 <label>Message <textarea id="m" rows="3"></textarea></label>
 <label>Animation
   <select id="a">
@@ -39,14 +43,17 @@ small { font-weight: 400; display: block; margin-top: 4px; }
     <option value="chase">Mrs. Claus chases Santa</option>
     <option value="rudolph">Rudolph's sneeze</option>
   </select></label>
+<label class="tick"><input id="open" type="checkbox"> Can be opened before Christmas</label>
 <label>Address of your gift page
   <input id="base" type="url" autocapitalize="off" autocorrect="off" spellcheck="false">
   <small>Filled in for you when this page is opened from GitHub Pages.</small></label>
 <label>Link for the tag <textarea id="url" rows="4" readonly></textarea></label>
 <div id="size" aria-live="polite"></div>
 <p id="local" class="warn" hidden>This address only works on this computer. Enter your https:// GitHub Pages address before writing tags.</p>
+<p><small>Test it skips the Christmas countdown. A tag written with the copied link shows the countdown until December 25.</small></p>
 <div class="row"><button id="copy">Copy link</button><a id="test" target="_blank" rel="noopener">Test it</a><button id="next">Next gift</button></div>
 </main>
+<script src="taglink.js"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -54,13 +61,14 @@ const MAX = 850;   // safe URL length for an NTAG216 tag
 $('base').value = new URL('./', location.href).href;
 
 function update() {
-  const parts = ['t', 'f', 'm', 'a'].filter(k => $(k).value.trim()).map(k => k + '=' + encodeURIComponent($(k).value.trim()));
+  const tag = { open: $('open').checked };
+  for (const k of ['t', 'f', 'm', 'a', 'l']) tag[k] = $(k).value.trim();
   const base = $('base').value.trim();
-  const query = parts.length ? '?' + parts.join('&') : '';
+  const query = tag.t || tag.f || tag.m || tag.l ? '?g=' + encodeTag(tag) : '';
   const url = base + query;
   $('url').value = url;
   // Opened straight from disk, a folder address shows a file list, so test the page itself
-  $('test').href = base.startsWith('file:') ? base + 'index.html' + query : url;
+  $('test').href = (base.startsWith('file:') ? base + 'index.html' : base) + (query ? query + '&test=1' : '');
   $('size').textContent = url.length > MAX ? `Too long: ${url.length} of ${MAX} characters. Shorten the message.` : `${url.length} of ${MAX} characters used`;
   $('size').className = url.length > MAX ? 'warn' : '';
   $('local').hidden = /^https:\/\/(?!localhost)/.test(base);
@@ -77,7 +85,7 @@ $('copy').onclick = async () => {
   }
   $('copy').textContent = 'Copied';
 };
-$('next').onclick = () => { $('t').value = $('m').value = ''; update(); $('t').focus(); };
+$('next').onclick = () => { $('t').value = $('m').value = ''; $('open').checked = false; update(); $('t').focus(); };
 update();
 </script>
 </body>

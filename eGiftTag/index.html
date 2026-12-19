@@ -45,7 +45,7 @@ svg { display: block; width: 100%; overflow: visible; }
   80% { transform: translateY(-5%) rotate(3deg); }
   90% { transform: translateY(-2%) rotate(-2deg); }
 }
-.prompt { font-size: 1.9rem; font-weight: bold; text-shadow: 0 2px 12px #0008; }
+.prompt { font-size: 1.9rem; font-weight: bold; text-shadow: 0 2px 12px #0008; padding: 0 16px; white-space: pre-line; font-variant-numeric: tabular-nums; }
 
 .center { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
 .burst {
@@ -65,7 +65,7 @@ svg { display: block; width: 100%; overflow: visible; }
 .to { color: #b3122b; font-size: 3rem; line-height: 1.1; margin-bottom: 14px; }
 .from { font-size: 1.8rem; font-weight: bold; line-height: 1.2; }
 .msg { font-size: 1.3rem; line-height: 1.45; margin: 4px 0 18px; padding: 16px 0; border: solid #f5c542; border-width: 2px 0; white-space: pre-line; }
-.to, .from, .msg { overflow-wrap: break-word; word-break: break-word; }
+.to, .from, .msg, .label { overflow-wrap: break-word; word-break: break-word; }
 #again { margin-top: 20px; padding: 12px 24px; border-radius: 99px; background: #14603a; color: #fff; font-size: 1.05rem; }
 
 /* Scene pieces */
@@ -113,19 +113,20 @@ svg { display: block; width: 100%; overflow: visible; }
 <canvas id="snow"></canvas>
 <div id="white"></div>
 
-<button id="intro"><span class="prompt">Who is this for?</span><span id="introGift"></span><span class="prompt">Tap to unwrap</span></button>
+<button id="intro"><span class="prompt" id="above">Who is this for?</span><span id="introGift"></span><span class="prompt" id="below">Tap to unwrap</span></button>
 
 <main id="reveal" hidden>
   <div class="card" id="card" tabindex="-1">
     <div class="hole"></div>
     <div id="toBlock"><p class="label">To</p><h1 class="to" id="to"></h1></div>
     <p class="msg" id="msg"></p>
-    <div id="fromBlock"><p class="label">With love from</p><p class="from" id="from"></p></div>
+    <div id="fromBlock"><p class="label" id="fromLabel">With love from</p><p class="from" id="from"></p></div>
     <button id="again">Play another one</button>
   </div>
 </main>
 
 <script src="confetti.js"></script>
+<script src="taglink.js"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -597,14 +598,20 @@ function jingle() {
 /* ---------- Page flow ---------- */
 const params = new URLSearchParams(location.search);
 const text = key => (params.get(key) || '').trim();
-const to = text('t'), from = text('f'), message = text('m');
+// Links hold everything in ?g=. The older readable form (?t=&f=&m=&a=) still works.
+const damaged = params.has('g') && !decodeTag(params.get('g'));
+const tag = params.has('g') ? decodeTag(params.get('g')) || {} : { t: text('t'), f: text('f'), m: text('m'), a: text('a'), l: text('l') };
+const to = tag.t || '', from = tag.f || '', message = tag.m || '';
+const empty = !to && !from && !message;
 
 // textContent, not innerHTML, so nothing in a URL can run as code
 $('to').textContent = to;
 $('from').textContent = from;
-$('msg').textContent = message || (to || from ? 'Merry Christmas!' : 'Merry Christmas! This tag has no gift details yet.');
+if (tag.l) $('fromLabel').textContent = tag.l;
+$('msg').textContent = message || (damaged ? 'Oh no! This tag’s link is damaged, so it needs to be written again.'
+  : empty ? 'Merry Christmas! This tag has no gift details yet.' : 'Merry Christmas!');
 $('toBlock').hidden = !to;
-$('fromBlock').hidden = !from;
+$('fromBlock').hidden = !from && !tag.l;
 
 $('introGift').innerHTML = `<div class="gift">${GIFT}</div>`;
 for (let i = 0; i < 60; i++) {
@@ -633,7 +640,31 @@ async function play(forced) {
   jingle();
   playing = false;
 }
-$('intro').onclick = () => play(params.get('a'));
+
+// Until Christmas the gift stays wrapped behind a countdown. The link maker's test links add
+// &test=1 to skip this. Empty and damaged tags skip it too, so a bad tag is noticed early.
+const lockTime = () => tag.open || empty || params.has('test') ? null : lockedUntil();
+let scolded = 0;
+function showIntro() {
+  const until = lockTime();
+  if (!until) {
+    $('above').textContent = 'Who is this for?';
+    $('below').textContent = 'Tap to unwrap';
+    return;
+  }
+  const s = Math.ceil((until - Date.now()) / 1000), days = Math.floor(s / 86400);
+  const clock = [Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].map(n => String(n).padStart(2, '0')).join(':');
+  $('above').textContent = Date.now() < scolded ? 'Santa saw that!' : 'No peeking!';
+  $('below').textContent = (days ? days + (days === 1 ? ' day ' : ' days ') : '') + clock + '\nuntil Christmas';
+  setTimeout(showIntro, 1000 - Date.now() % 1000);
+}
+showIntro();
+$('intro').onclick = () => {
+  if (!lockTime()) return play(tag.a);
+  scolded = Date.now() + 2000;
+  $('above').textContent = 'Santa saw that!';
+  if (!calm) $('introGift').animate([0, -8, 8, -8, 8, 0].map(x => ({ transform: `translateX(${x}px)` })), 350);
+};
 $('again').onclick = () => play();
 $('again').hidden = calm;
 </script>
