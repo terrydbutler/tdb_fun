@@ -7,7 +7,7 @@ Scan an NFC tag on a gift, tap to unwrap, and an animation reveals who it is for
 | `index.html` | The reveal page that tags open |
 | `maker.html` | Form that builds the link for each tag |
 | `taglink.js` | Scrambles and reads the links, and sets the Christmas lock dates |
-| `cartoons.js` | Eight of the fifteen animations, with their characters and sound effects |
+| `cartoons.js` | All fifteen animations, with their characters and sound effects |
 | `confetti.js` | [canvas-confetti](https://github.com/catdad/canvas-confetti) 1.9.3 (ISC license, © Kiril Vatev) |
 | `../.nojekyll` | At the top of the repo; tells GitHub Pages to serve the files as they are |
 
