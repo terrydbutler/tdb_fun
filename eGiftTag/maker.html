@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Gift tag link maker</title>
+<style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; padding: 24px 18px 48px; background: #fff8e7; color: #3a1a14; font: 17px/1.45 system-ui, -apple-system, Roboto, sans-serif; }
+main { max-width: 520px; margin: auto; }
+h1 { font: bold 1.9rem Georgia, "Noto Serif", serif; color: #b3122b; margin: 0 0 20px; }
+label { display: block; font-weight: 600; margin-bottom: 16px; }
+input, textarea, select { display: block; width: 100%; margin-top: 5px; padding: 11px; font: inherit; font-weight: 400; color: inherit; background: #fff; border: 1px solid #a98b7d; border-radius: 8px; }
+#url { font-family: ui-monospace, Menlo, monospace; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.row > * { flex: 1 1 140px; padding: 13px; font: inherit; font-weight: 600; text-align: center; text-decoration: none; border-radius: 8px; border: 2px solid #14603a; cursor: pointer; }
+#copy { background: #14603a; color: #fff; }
+#test, #next { background: #fff; color: #14603a; }
+.warn { color: #a30f26; font-weight: 600; }
+small { font-weight: 400; display: block; margin-top: 4px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Gift tag link maker</h1>
+<label>To <input id="t" autocomplete="off"></label>
+<label>From <input id="f" autocomplete="off"></label>
+<label>Message <textarea id="m" rows="3"></textarea></label>
+<label>Animation
+  <select id="a">
+    <option value="">Surprise me (random)</option>
+    <option value="box">Exploding gift box</option>
+    <option value="snow">Snow globe</option>
+    <option value="fireworks">Fireworks</option>
+    <option value="santa">Santa flyover</option>
+    <option value="tree">Christmas tree</option>
+  </select></label>
+<label>Address of your gift page
+  <input id="base" type="url" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <small>Filled in for you when this page is opened from GitHub Pages.</small></label>
+<label>Link for the tag <textarea id="url" rows="4" readonly></textarea></label>
+<div id="size" aria-live="polite"></div>
+<p id="local" class="warn" hidden>This address only works on this computer. Enter your https:// GitHub Pages address before writing tags.</p>
+<div class="row"><button id="copy">Copy link</button><a id="test" target="_blank" rel="noopener">Test it</a><button id="next">Next gift</button></div>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const MAX = 850;   // safe URL length for an NTAG216 tag
+$('base').value = new URL('./', location.href).href;
+
+function update() {
+  const parts = ['t', 'f', 'm', 'a'].filter(k => $(k).value.trim()).map(k => k + '=' + encodeURIComponent($(k).value.trim()));
+  const base = $('base').value.trim();
+  const query = parts.length ? '?' + parts.join('&') : '';
+  const url = base + query;
+  $('url').value = url;
+  // Opened straight from disk, a folder address shows a file list, so test the page itself
+  $('test').href = base.startsWith('file:') ? base + 'index.html' + query : url;
+  $('size').textContent = url.length > MAX ? `Too long: ${url.length} of ${MAX} characters. Shorten the message.` : `${url.length} of ${MAX} characters used`;
+  $('size').className = url.length > MAX ? 'warn' : '';
+  $('local').hidden = /^https:\/\/(?!localhost)/.test(base);
+  $('copy').textContent = 'Copy link';
+}
+document.querySelectorAll('input, textarea, select').forEach(el => el.addEventListener('input', update));
+
+$('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($('url').value);
+  } catch (e) {
+    $('url').select();
+    if (!document.execCommand('copy')) { $('copy').textContent = 'Select and copy it above'; return; }
+  }
+  $('copy').textContent = 'Copied';
+};
+$('next').onclick = () => { $('t').value = $('m').value = ''; update(); $('t').focus(); };
+update();
+</script>
+</body>
+</html>

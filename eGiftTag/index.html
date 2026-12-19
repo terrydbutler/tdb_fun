@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0a1233">
+<title>A gift for…</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<style>
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  background: linear-gradient(#0a1233, #1c2f6b 65%, #3d5596) fixed;
+  color: #fff8e7;
+  font-family: Georgia, "Noto Serif", serif;
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; touch-action: manipulation; }
+svg { display: block; width: 100%; overflow: visible; }
+
+/* Layers, back to front. canvas-confetti draws on its own canvas at z-index 100. */
+#stars, #ground, #stage, #snow, #white, #intro, #reveal { position: fixed; left: 0; right: 0; }
+#stars, #stage, #snow, #white, #intro, #reveal { top: 0; bottom: 0; }
+#ground { bottom: -2px; height: 16vh; z-index: 1; }
+#ground svg { height: 100%; }
+#stage  { z-index: 2; overflow: hidden; }
+#snow   { z-index: 3; width: 100%; height: 100%; pointer-events: none; }
+#white  { z-index: 4; background: #fff; opacity: 0; pointer-events: none; }
+#intro  { z-index: 5; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5vh; }
+#reveal { z-index: 6; overflow-y: auto; display: flex; padding: 24px 20px; }
+
+.star { position: absolute; border-radius: 50%; background: #fff; animation: twinkle 3s infinite alternate; }
+@keyframes twinkle { from { opacity: .25; } to { opacity: .95; } }
+
+/* Wrapped gift, used by the intro and by two of the scenes */
+.gift { position: relative; width: min(56vw, 32vh); }
+.gift .lid { position: absolute; left: 0; top: 0; width: 100%; z-index: 1; }
+.gift .box { padding-top: 45%; }
+#intro .gift { animation: bob 2.4s ease-in-out infinite; }
+@keyframes bob {
+  0%, 60%, 100% { transform: none; }
+  70% { transform: translateY(-5%) rotate(-3deg); }
+  80% { transform: translateY(-5%) rotate(3deg); }
+  90% { transform: translateY(-2%) rotate(-2deg); }
+}
+.prompt { font-size: 1.9rem; font-weight: bold; text-shadow: 0 2px 12px #0008; }
+
+.center { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.burst {
+  position: absolute; left: 50%; top: 50%; width: 60vmax; height: 60vmax; margin: -30vmax; border-radius: 50%;
+  background: radial-gradient(circle, #fffbe0, #ffd65a88 30%, #ffd65a00 68%); opacity: 0;
+}
+
+/* The gift tag every scene ends on */
+.card {
+  margin: auto; width: 100%; max-width: 400px; padding: 20px 26px 26px; text-align: center;
+  color: #3a1a14; background: #fff8e7; border-radius: 22px;
+  border: 10px solid #b3122b; outline: 2px dashed #f5c542; outline-offset: -7px;
+  box-shadow: 0 18px 50px #000a;
+}
+.hole { width: 22px; height: 22px; margin: 0 auto 14px; border-radius: 50%; background: #1c2f6b; box-shadow: 0 0 0 5px #f5c542; }
+.label { color: #14603a; font-style: italic; font-size: 1.1rem; }
+.to { color: #b3122b; font-size: 3rem; line-height: 1.1; margin-bottom: 14px; }
+.from { font-size: 1.8rem; font-weight: bold; line-height: 1.2; }
+.msg { font-size: 1.3rem; line-height: 1.45; margin: 4px 0 18px; padding: 16px 0; border: solid #f5c542; border-width: 2px 0; white-space: pre-line; }
+.to, .from, .msg { overflow-wrap: break-word; word-break: break-word; }
+#again { margin-top: 20px; padding: 12px 24px; border-radius: 99px; background: #14603a; color: #fff; font-size: 1.05rem; }
+
+/* Scene pieces */
+.globe { width: min(74vw, 46vh); }
+.rocket { position: absolute; bottom: 0; width: 5px; height: 60px; border-radius: 5px; background: linear-gradient(#fff, #ffd65a 30%, #ff8c0000); }
+.moon { position: absolute; left: 50%; top: 24%; width: min(62vw, 36vh); height: min(62vw, 36vh); border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fffdf0, #f4e6b0 75%); box-shadow: 0 0 70px #fff3bb88; }
+.sleigh { position: absolute; left: 0; top: 20%; width: min(105vw, 620px); }
+.parcel { position: absolute; left: 50%; top: 56%; }
+.parcel .gift { width: min(38vw, 22vh); margin-left: -50%; }
+.tree { position: relative; width: min(84vw, 50vh); margin-top: -2vh; }
+.tree .bulb { opacity: .25; transition: opacity .15s; }
+.tree .halo { opacity: 0; transition: opacity .15s; }
+.tree .lit .bulb { opacity: 1; }
+.tree .lit .halo { opacity: .4; }
+.tree .top { position: absolute; left: 50%; top: -2%; width: 22%; margin-left: -11%; opacity: .35; }
+</style>
+</head>
+<body>
+<div id="stars"></div>
+<div id="ground"><svg viewBox="0 0 400 100" preserveAspectRatio="none"><path d="M0 45Q110 0 220 40T400 25V100H0Z" fill="#c9d8f5"/><path d="M0 75Q90 35 200 65T400 55V100H0Z" fill="#f4f8ff"/></svg></div>
+<div id="stage" aria-hidden="true"></div>
+<canvas id="snow"></canvas>
+<div id="white"></div>
+
+<button id="intro"><span class="prompt">Who is this for?</span><span id="introGift"></span><span class="prompt">Tap to unwrap</span></button>
+
+<main id="reveal" hidden>
+  <div class="card" id="card" tabindex="-1">
+    <div class="hole"></div>
+    <div id="toBlock"><p class="label">To</p><h1 class="to" id="to"></h1></div>
+    <p class="msg" id="msg"></p>
+    <div id="fromBlock"><p class="label">With love from</p><p class="from" id="from"></p></div>
+    <button id="again">Play another one</button>
+  </div>
+</main>
+
+<script src="confetti.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+const COLORS = ['#e11d3f', '#f5c542', '#1f9d55', '#ffffff', '#4aa8ff'];
+
+/* ---------- Helpers ---------- */
+const sleep = ms => new Promise(done => setTimeout(done, ms));
+const rand = (min, max) => min + Math.random() * (max - min);
+
+// Adds an element to a parent (the stage by default) and returns it.
+function add(className, html = '', parent = stage) {
+  const el = document.createElement('div');
+  el.className = className;
+  el.innerHTML = html;          // only ever given markup from this file, never tag text
+  parent.appendChild(el);
+  return el;
+}
+
+// Starts an animation that holds its final frame.
+function move(el, frames, duration, easing = 'ease') {
+  return el.animate(frames, { duration, easing, fill: 'both' });
+}
+
+function fire(options) {
+  if (window.confetti) confetti(Object.assign({ colors: COLORS }, options));
+}
+
+function bigConfetti(y = 0.5) {
+  fire({ particleCount: 130, spread: 100, startVelocity: 48, origin: { y } });
+  fire({ particleCount: 50, spread: 160, startVelocity: 30, scalar: 1.5, origin: { y } });
+  setTimeout(() => {
+    fire({ particleCount: 60, angle: 60, spread: 60, startVelocity: 55, origin: { x: 0, y: 0.8 } });
+    fire({ particleCount: 60, angle: 120, spread: 60, startVelocity: 55, origin: { x: 1, y: 0.8 } });
+  }, 350);
+}
+
+function burst(y = '50%') {
+  const el = add('burst');
+  el.style.top = y;
+  move(el, [{ opacity: 0, transform: 'scale(.1)' }, { opacity: 1, transform: 'scale(1)', offset: .4 }, { opacity: 0, transform: 'scale(1.7)' }], 1100, 'ease-out');
+}
+
+const GIFT = `<div class="lid"><svg viewBox="0 0 200 100">
+    <path d="M100 52C60 50 34 34 46 16S90 20 100 52C110 20 142-2 154 16S140 50 100 52Z" fill="#f5c542" stroke="#c8921a" stroke-width="4"/>
+    <circle cx="100" cy="46" r="11" fill="#ffe08a" stroke="#c8921a" stroke-width="3"/>
+    <rect x="2" y="54" width="196" height="42" rx="7" fill="#e11d3f"/><rect x="84" y="54" width="32" height="42" fill="#f5c542"/></svg></div>
+  <div class="box"><svg viewBox="0 0 200 140"><rect x="12" width="176" height="138" rx="7" fill="#b3122b"/>
+    <g fill="#ffffff2e"><circle cx="38" cy="36" r="8"/><circle cx="62" cy="76" r="8"/><circle cx="36" cy="112" r="8"/><circle cx="138" cy="38" r="8"/><circle cx="164" cy="76" r="8"/><circle cx="138" cy="112" r="8"/></g>
+    <rect x="84" width="32" height="138" fill="#f5c542"/><rect x="12" width="176" height="12" fill="#0003"/></svg></div>`;
+
+// Shakes a gift harder and harder, then pops the lid off.
+async function openGift(gift, shakeMs) {
+  const frames = [];
+  for (let i = 0; i <= 16; i++) {
+    const k = i === 16 ? 0 : i / 16, dir = i % 2 ? 1 : -1;
+    frames.push({ transform: `translateX(${dir * k * 6}%) rotate(${dir * k * 8}deg) scale(${1 + k * .12})` });
+  }
+  move(gift, frames, shakeMs, 'linear');
+  await sleep(shakeMs);
+  move(gift.querySelector('.lid'), [{ transform: 'none' }, { transform: 'translate(70%, -420%) rotate(300deg)' }], 900, 'cubic-bezier(.1,.7,.4,1)');
+}
+
+/* ---------- Snow: light snowfall always, a blizzard when level goes up to 1 ---------- */
+const snow = { level: .12 };
+(function () {
+  const canvas = $('snow'), ctx = canvas.getContext('2d');
+  let w, h;
+  function resize() { w = canvas.width = innerWidth; h = canvas.height = innerHeight; }
+  addEventListener('resize', resize);
+  resize();
+  const flakes = Array.from({ length: 420 }, () => ({ x: Math.random(), y: Math.random(), r: rand(1, 3.6), p: rand(0, 6) }));
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.max(0, Math.min(now - last, 50)) / 1000;
+    last = now;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#fff';
+    ctx.globalAlpha = .85;
+    ctx.beginPath();
+    const count = flakes.length * snow.level, wind = Math.max(0, snow.level - .12);
+    for (let i = 0; i < count; i++) {
+      const f = flakes[i], size = f.r * (1 + wind);
+      f.y = (f.y + dt * f.r * (.035 + wind * .25)) % 1;
+      f.x = (f.x + dt * (Math.sin(now / 1200 + f.p) * .015 + wind * f.r * .55) + 1) % 1;
+      const x = f.x * w, y = f.y * (h + 20) - 10;
+      ctx.moveTo(x + size, y);
+      ctx.arc(x, y, size, 0, 7);
+    }
+    ctx.fill();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* ---------- Scenes ----------
+   Each one is an async function that plays on the empty stage and returns at the
+   moment the gift tag should appear. To add one, write a function here; its name
+   is also the value for &a= in the URL. Add it to the list in maker.html too. */
+const scenes = {
+
+  async box() {
+    const gift = add('gift', GIFT, add('center'));
+    await openGift(gift, 1900);
+    burst();
+    bigConfetti(.5);
+    await sleep(450);
+    move(gift, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(60%) scale(.8)' }], 400);
+  },
+
+  async snow() {
+    const globe = add('globe', `<svg viewBox="0 0 200 225">
+      <defs><radialGradient id="glass" cx=".35" cy=".3"><stop stop-color="#8fb6f2"/><stop offset="1" stop-color="#27458f"/></radialGradient>
+      <clipPath id="ball"><circle cx="100" cy="95" r="88"/></clipPath></defs>
+      <circle cx="100" cy="95" r="88" fill="url(#glass)"/>
+      <g clip-path="url(#ball)"><path d="M0 135Q60 112 110 130T200 125V200H0Z" fill="#fff"/>
+        <path d="M60 52L92 100H78L100 134H20L42 100H28Z" fill="#14603a"/><rect x="54" y="134" width="12" height="12" fill="#6b3f22"/>
+        <rect x="112" y="102" width="50" height="38" fill="#8a4b2a"/><path d="M104 104L137 74L170 104Z" fill="#fff"/>
+        <rect x="120" y="112" width="13" height="13" fill="#ffd65a"/><rect x="142" y="114" width="12" height="26" fill="#b3122b"/></g>
+      <circle cx="100" cy="95" r="88" fill="none" stroke="#ffffffaa" stroke-width="4"/>
+      <path d="M36 72Q46 38 78 26" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".7"/>
+      <path d="M42 170H158L172 218Q100 232 28 218Z" fill="#b3122b"/><path d="M36 190H164L167 200H33Z" fill="#f5c542"/></svg>`, add('center'));
+    move(globe, [{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'none' }], 600, 'cubic-bezier(.3,1.6,.6,1)');
+    await sleep(800);
+    const tilt = [0, -14, 14, -18, 18, -18, 18, -10, 0].map(d => ({ transform: `translateX(${d}px) rotate(${d}deg)` }));
+    move(globe, tilt, 1300, 'ease-in-out');
+    for (let i = 1; i <= 22; i++) { snow.level = .12 + .04 * i; await sleep(55); }
+    move(globe, [{ transform: 'none', opacity: 1 }, { transform: 'scale(5)', opacity: 0 }], 1100, 'ease-in');
+    move($('white'), [{ opacity: 0 }, { opacity: .95 }], 1100, 'ease-in');
+    await sleep(1300);
+    move($('white'), [{ opacity: .95 }, { opacity: 0 }], 1800, 'ease-out');
+    (async () => { while (snow.level > .12) { snow.level = Math.max(.12, snow.level - .03); await sleep(80); } })();
+    fire({ particleCount: 70, spread: 360, startVelocity: 22, gravity: .35, ticks: 260, scalar: 1.3, shapes: ['circle'], colors: ['#ffffff', '#cfe4ff', '#9cc8ff'], origin: { y: .4 } });
+  },
+
+  async fireworks() {
+    const shoot = async (x, y, colors, size = 1) => {
+      const rocket = add('rocket');
+      rocket.style.left = x * 100 + '%';
+      move(rocket, [{ transform: 'translateY(60px)' }, { transform: `translateY(${-(1 - y) * innerHeight}px)` }], 650, 'cubic-bezier(.2,.7,.5,1)');
+      await sleep(620);
+      rocket.remove();
+      const shell = { origin: { x, y }, colors, spread: 360, gravity: .55, shapes: ['circle'] };
+      fire(Object.assign({ particleCount: 70 * size, startVelocity: 24 * size, ticks: 90, decay: .92, scalar: .8 }, shell));
+      fire(Object.assign({ particleCount: 30 * size, startVelocity: 12 * size, ticks: 70, decay: .92, scalar: .6 }, shell, { colors: ['#ffffff'] }));
+    };
+    const palettes = [['#ff4d6d', '#ff9eb0'], ['#f5c542', '#fff0b3'], ['#39d98a', '#b8ffdb'], ['#5ab8ff', '#cdeaff'], ['#c77dff', '#ecd2ff']];
+    const spots = [[.3, .35], [.72, .25], [.5, .45], [.2, .2], [.8, .42], [.45, .2]];
+    for (let i = 0; i < spots.length; i++) {
+      shoot(spots[i][0], spots[i][1], palettes[i % palettes.length]);
+      await sleep(430);
+    }
+    await sleep(350);
+    await shoot(.5, .4, ['#ffd65a', '#ff4d6d', '#ffffff'], 2);
+    burst('40%');
+    // A few more go off around the finished tag
+    (async () => { for (const [x, y] of [[.15, .2], [.85, .15], [.2, .75], [.82, .7]]) { await sleep(500); shoot(x, y, palettes[Math.floor(rand(0, 5))]); } })();
+  },
+
+  async santa() {
+    const moon = add('moon');
+    move(moon, [{ opacity: 0, transform: 'translate(-50%, 20%)' }, { opacity: 1, transform: 'translate(-50%, -50%)' }], 900, 'ease-out');
+    const deer = x => `<g transform="translate(${x} ${22 - (x - 150) / 16})"><g fill="none" stroke="#7a4a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M28 56L16 72L6 70M35 58L28 78L17 82M63 58L80 68L76 82M68 54L88 60L93 72M23 50L16 43"/></g>
+      <path d="M22 52Q24 42 40 44L62 44Q68 36 72 24L80 18L94 25Q95 30 88 31L82 32Q78 48 72 58Q68 64 58 62L36 62Q24 64 22 52Z" fill="#a86b3c"/>
+      <path d="M76 20Q70 10 74 2M73 12L64 8M80 18Q80 8 88 3M81 11L90 12" fill="none" stroke="#e9cf9f" stroke-width="3" stroke-linecap="round"/>
+      <path d="M66 42L76 50" stroke="#e11d3f" stroke-width="5"/><circle cx="82" cy="24" r="1.8" fill="#000"/></g>`;
+    const sleigh = add('sleigh', `<svg viewBox="0 0 460 120">
+      <path d="M96 58Q210 40 400 34" fill="none" stroke="#f5c542" stroke-width="2"/>
+      ${deer(140)}${deer(235)}${deer(330)}<circle cx="424" cy="38" r="9" fill="#ff304f55"/><circle cx="424" cy="38" r="5" fill="#ff304f"/>
+      <path d="M12 56Q4 24 30 18Q36 10 42 18Q62 28 54 60Z" fill="#14603a"/><path d="M26 22L46 22" stroke="#f5c542" stroke-width="4"/>
+      <ellipse cx="72" cy="48" rx="17" ry="20" fill="#e11d3f"/><path d="M76 42L98 52" stroke="#e11d3f" stroke-width="9" stroke-linecap="round"/><circle cx="100" cy="53" r="5" fill="#fff"/>
+      <circle cx="75" cy="24" r="10" fill="#f6c9a4"/><path d="M66 27Q70 33 85 26Q88 44 75 44Q64 42 66 27Z" fill="#fff"/><circle cx="80" cy="22" r="1.5"/>
+      <path d="M65 20Q64 2 46 8Q56 8 58 18Z" fill="#e11d3f"/><path d="M62 18Q64 3 78 6Q86 10 85 18Z" fill="#e11d3f"/><path d="M63 19H87" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="46" cy="9" r="5" fill="#fff"/>
+      <path d="M4 34Q10 54 34 58H88Q100 56 104 42Q114 46 110 62Q106 84 84 86H32Q4 84 4 34Z" fill="#b3122b" stroke="#f5c542" stroke-width="3"/>
+      <path d="M34 86L30 100M84 86L88 100M10 101H104Q122 99 118 84" fill="none" stroke="#f5c542" stroke-width="4" stroke-linecap="round"/></svg>`);
+    const W = innerWidth, S = sleigh.offsetWidth;
+    sleigh.style.opacity = 0;
+    await sleep(700);
+    sleigh.style.opacity = 1;
+    move(sleigh, [
+      { transform: `translate(${-S}px, 14vh) rotate(-10deg)` },
+      { transform: `translate(${(W - S) / 2}px, -2vh) rotate(-3deg)`, offset: .5 },
+      { transform: `translate(${W + 20}px, -14vh) rotate(-10deg)` }], 3400, 'linear');
+    await sleep(1750);
+    const parcel = add('parcel'), gift = add('gift', GIFT, parcel);
+    move(parcel, [
+      { transform: 'translateY(-32vh) scale(.15) rotate(-25deg)', easing: 'ease-in' },
+      { transform: 'none', offset: .55, easing: 'ease-out' },
+      { transform: 'translateY(-7vh) rotate(5deg)', offset: .72, easing: 'ease-in' },
+      { transform: 'none', offset: .88, easing: 'ease-out' },
+      { transform: 'translateY(-1vh)', offset: .94, easing: 'ease-in' },
+      { transform: 'none' }], 1700, 'linear');
+    await sleep(1750);
+    await openGift(gift, 900);
+    burst('65%');
+    bigConfetti(.65);
+    await sleep(400);
+    move(parcel, [{ opacity: 1 }, { opacity: 0 }], 400);
+  },
+
+  async tree() {
+    const bulbs = ['#ff4d5e', '#ffd65a', '#5ab8ff', '#ff9ff3', '#ffffff'];
+    let lights = '', n = 0;
+    for (const [y, half, count] of [[212, 66, 7], [184, 46, 5], [150, 46, 5], [122, 28, 4], [90, 28, 3], [62, 11, 2]]) {
+      for (let i = 0; i < count; i++) {
+        const k = -1 + 2 * i / (count - 1), color = bulbs[n++ % bulbs.length];
+        const at = `cx="${100 + k * half}" cy="${y + 9 * (1 - k * k)}" fill="${color}"`;
+        lights += `<g class="light"><circle class="halo" ${at} r="11"/><circle class="bulb" ${at} r="5"/></g>`;
+      }
+    }
+    const tree = add('tree', `<svg viewBox="0 0 200 270"><rect x="88" y="225" width="24" height="36" fill="#6b3f22"/>
+      <path d="M100 110L190 225Q100 248 10 225Z" fill="#0f5132"/><path d="M100 70L170 165Q100 186 30 165Z" fill="#14693f"/><path d="M100 24L148 102Q100 119 52 102Z" fill="#1b7f4d"/>${lights}</svg>
+      <div class="top"><svg viewBox="0 0 100 100"><path d="M50 4L63 37L98 39L71 61L80 95L50 76L20 95L29 61L2 39L37 37Z" fill="#ffd65a" stroke="#fff3bb" stroke-width="3"/></svg></div>`, add('center'));
+    move(tree, [{ opacity: 0, transform: 'translateY(30%) scale(.7)' }, { opacity: 1, transform: 'none' }], 700, 'cubic-bezier(.3,1.4,.6,1)');
+    await sleep(900);
+    for (const light of tree.querySelectorAll('.light')) { light.classList.add('lit'); await sleep(85); }
+    await sleep(250);
+    const star = tree.querySelector('.top');
+    const box = star.getBoundingClientRect(), y = box.top + box.height / 2;
+    move(star, [{ opacity: .35, transform: 'none' }, { opacity: 1, transform: 'scale(1.9) rotate(72deg)', offset: .6 }, { opacity: 1, transform: 'scale(1.4) rotate(72deg)' }], 900, 'ease-out');
+    await sleep(500);
+    burst(y + 'px');
+    fire({ particleCount: 120, spread: 360, startVelocity: 34, ticks: 220, scalar: 1.2, shapes: ['star'], colors: ['#ffd65a', '#fff3bb', '#ffffff'], origin: { y: y / innerHeight } });
+    await sleep(650);
+    bigConfetti(.6);
+  }
+};
+
+/* ---------- Choosing a scene: each phone sees them all before any repeat ---------- */
+function choose(forced) {
+  const names = Object.keys(scenes);
+  let seen = [];
+  try { seen = JSON.parse(localStorage.getItem('giftScenes')) || []; } catch (e) { /* storage blocked: plain random */ }
+  if (!Array.isArray(seen)) seen = [];
+  let name = names.includes(forced) ? forced : null;
+  if (!name) {
+    let pool = names.filter(n => !seen.includes(n));
+    if (!pool.length) {
+      const last = seen[seen.length - 1];
+      seen = [];
+      pool = names.filter(n => n !== last);
+    }
+    name = pool[Math.floor(Math.random() * pool.length)];
+  }
+  seen = seen.filter(n => n !== name).concat(name);
+  try { localStorage.setItem('giftScenes', JSON.stringify(seen)); } catch (e) { /* ignore */ }
+  return name;
+}
+
+/* ---------- Sound: a short Jingle Bells chime, made in the browser ---------- */
+let audio;
+function unlockSound() {       // phones only allow sound that starts from a tap
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+  } catch (e) { audio = null; }
+}
+function jingle() {
+  if (!audio) return;
+  const E = 1318.5, G = 1568, C = 1046.5, D = 1174.7;
+  [[E, 0], [E, 1], [E, 2], [E, 4], [E, 5], [E, 6], [E, 8], [G, 9], [C, 10], [D, 11.5], [E, 12]].forEach(([freq, beat]) => {
+    const t = audio.currentTime + .05 + beat * .19;
+    [1, 2.76].forEach((partial, i) => {
+      const osc = audio.createOscillator(), gain = audio.createGain();
+      osc.frequency.value = freq * partial;
+      gain.gain.setValueAtTime(i ? .03 : .12, t);
+      gain.gain.exponentialRampToValueAtTime(.0001, t + .7);
+      osc.connect(gain); gain.connect(audio.destination);
+      osc.start(t); osc.stop(t + .75);
+    });
+  });
+}
+
+/* ---------- Page flow ---------- */
+const params = new URLSearchParams(location.search);
+const text = key => (params.get(key) || '').trim();
+const to = text('t'), from = text('f'), message = text('m');
+
+// textContent, not innerHTML, so nothing in a URL can run as code
+$('to').textContent = to;
+$('from').textContent = from;
+$('msg').textContent = message || (to || from ? 'Merry Christmas!' : 'Merry Christmas! This tag has no gift details yet.');
+$('toBlock').hidden = !to;
+$('fromBlock').hidden = !from;
+
+$('introGift').innerHTML = `<div class="gift">${GIFT}</div>`;
+for (let i = 0; i < 60; i++) {
+  const size = rand(1, 3);
+  add('star', '', $('stars')).style.cssText = `left:${rand(0, 100)}%;top:${rand(0, 75)}%;width:${size}px;height:${size}px;animation-delay:-${rand(0, 6)}s`;
+}
+
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let playing = false;
+async function play(forced) {
+  if (playing) return;
+  playing = true;
+  unlockSound();
+  $('intro').hidden = true;
+  $('reveal').hidden = true;
+  stage.innerHTML = '';
+  try {
+    if (!calm) await scenes[choose(forced)]();
+  } catch (e) { console.error(e); }     // whatever happens, still show the tag
+  $('reveal').hidden = false;
+  $('reveal').scrollTop = 0;
+  move($('card'), calm ? [{ opacity: 0 }, { opacity: 1 }]
+    : [{ opacity: 0, transform: 'scale(.2) rotate(-12deg)' }, { opacity: 1, transform: 'none' }], 750, calm ? 'ease' : 'cubic-bezier(.3,1.5,.6,1)');
+  $('card').focus({ preventScroll: true });
+  jingle();
+  playing = false;
+}
+$('intro').onclick = () => play(params.get('a'));
+$('again').onclick = () => play();
+$('again').hidden = calm;
+</script>
+</body>
+</html>
