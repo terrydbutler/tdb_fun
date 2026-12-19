@@ -52,5 +52,6 @@ Renaming this folder, the repo or the GitHub account breaks tags that are alread
 ## Good to know
 
 - Phones with Reduce Motion (iPhone) or Remove animations (Android) turned on get a simple fade instead of an animation.
-- The chime follows the phone's volume and may be muted by the iPhone's silent switch.
+- A random carol plays with each reveal. The tunes are in `TUNES` in `index.html`.
+- Sound follows the phone's volume and may be muted by the iPhone's silent switch.
 - Gift details are only in the tag's link, so don't commit a list of links to this public repo.
