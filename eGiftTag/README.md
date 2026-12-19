@@ -16,7 +16,7 @@ Scan an NFC tag on a gift, tap to unwrap, and an animation reveals who it is for
 - `t`: to
 - `f`: from
 - `m`: message
-- `a`: optional, forces an animation: `box`, `snow`, `fireworks`, `santa` or `tree`
+- `a`: optional, forces an animation: `box`, `snow`, `fireworks`, `santa`, `tree`, `chase` or `rudolph`
 
 Without `a`, each phone plays the animations in random order and sees all of them before any repeat.
 
