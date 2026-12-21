@@ -53,6 +53,13 @@ const staff = (notes, beams, last) => [
   `${svgUrl("viewBox='0 0 100 60' preserveAspectRatio='none'", "<path d='M0 8H100M0 20H100M0 32H100M0 44H100M0 56H100' stroke='#3a2f25' stroke-width='1.200'/>")} 0 18px / 100% 60px no-repeat`
 ].join(', ');
 
+// The tongue: 80px wide where it leaves the mouth, widening gently at first, then out to the full card over 130px
+const TONGUE = (() => {
+  const top = Array.from({ length: 9 }, (_, k) => `calc(50% + ${-40 + 10 * k}px) ${(7 * (1 - Math.sin(Math.PI * k / 8))).toFixed(1)}px`);
+  const side = Array.from({ length: 11 }, (_, j) => { const t = j / 10, f = (t * t * (3 - 2 * t)).toFixed(3); return [`calc(50% + 40px + (50% - 40px) * ${f}) ${(130 * t).toFixed(0)}px`, `calc((50% - 40px) * ${(1 - f).toFixed(3)}) ${(130 * t).toFixed(0)}px`]; });
+  return `polygon(${[...top, ...side.slice(1).map(p => p[0]), '100% 100%', '0 100%', ...side.slice(1).reverse().map(p => p[1])].join(', ')})`;
+})();
+
 const LOOKS = {
   // A parcel that should never have been posted
   box: {
@@ -71,32 +78,52 @@ const LOOKS = {
       <g transform="rotate(-14 0 9)"><rect x="-12" y="2" width="24" height="13" fill="none" stroke="#c8102e" stroke-width="2"/><path d="M-8 6.500H8M-8 10.500H5" stroke="#c8102e" stroke-width="1.600"/></g>`
   },
 
-  // The whole tag is a snow globe; the From name goes on its plaque
+  // The whole tag is the snow globe from the cartoon: a glass sphere with the house and the family inside,
+  // seen through the snow, on its red base. The From name goes on the base's plaque.
   snow: {
-    css: `& { padding: 76px 42px 24px; overflow: hidden; color: #1d2f4f; }
-      & .body { left: 12px; right: 12px; border-radius: 50% 50% 0 0 / 170px 170px 0 0; overflow: hidden;
-        background: radial-gradient(ellipse at 30% 18%, #ffffffb0 0 6%, #fff0 28%), linear-gradient(#d8ecff, #a9cdf2);
-        box-shadow: inset 0 0 0 3px #ffffffaa, inset -16px -10px 34px #5f8fc455; }
-      & .flakes { top: 0; left: 0; right: 0; bottom: 0; animation: flurry 7s linear infinite;
+    css: `& { padding: var(--pt, 120px) 42px 24px; overflow: hidden; color: #1d2f4f; }
+      & .globe { top: 12px; left: 50%; width: var(--d, 300px); height: var(--d, 300px); margin-left: calc(var(--d, 300px) / -2); border-radius: 50%; overflow: hidden;
+        background: radial-gradient(circle at 40% 30%, #dde9fc, #8fb0e6); box-shadow: 0 8px 20px #0005; }
+      & .globe > * { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+      & .haze { background: radial-gradient(ellipse 62% 48% at 50% 46%, #ffffffd8 30%, #ffffff70 72%, #ffffff30); }
+      & .flakes { animation: globeFlurry 7s linear infinite;
         background: radial-gradient(circle, #fff 0 2.200px, #0000 3px) 0 0 / 34px 41px, radial-gradient(circle, #fff 0 1.500px, #0000 2.300px) 13px 20px / 27px 29px; }
-      & .shine { top: 34px; left: 24px; width: 46px; height: 150px; border-left: 7px solid #ffffffa0; border-radius: 50%; transform: rotate(14deg); }
-      @keyframes flurry { to { background-position: 0 410px, 13px 310px; } }
-      & .msg { border-color: #ffffffcc; }
+      @keyframes globeFlurry { to { background-position: 0 410px, 13px 310px; } }
+      & .glass { border-radius: 50%; box-shadow: inset 0 0 0 4px #ffffffc0, inset -22px -18px 44px #2c4c9860; }
+      & .globe .shine { top: 9%; left: 10%; width: 30%; height: 50%; border-radius: 50%; border-left: 8px solid #ffffffa0; transform: rotate(28deg); }
+      & .msg { border-color: #ffffffd0; }
       & .label { color: #2a5a8a; }
-      & #fromBlock { position: relative; z-index: 0; margin: 24px -42px 0; padding: 40px 62px 14px; }
-      & #fromBlock::before { content: ''; position: absolute; z-index: -2; left: 0; right: 0; top: 0; bottom: -400px;
-        background: radial-gradient(ellipse 46% 20px at 50% 0, #fff 96%, #0000) no-repeat,
-          repeating-linear-gradient(#0000 0 9px, #00000014 9px 11px), linear-gradient(#9a6236, #6b3d1d);
-        -webkit-clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+      & #fromBlock { position: relative; z-index: 0; margin: var(--gap, 24px) -42px 0; padding: 40px 62px 14px; }
+      & #fromBlock::before { content: ''; position: absolute; z-index: -2; left: 0; right: 0; top: 0; bottom: -400px; border-radius: 16px 16px 0 0;
+        background: linear-gradient(#f5c542, #d4a73a) 0 0 / 100% 11px no-repeat, linear-gradient(#8f0d22, #8f0d22) 0 11px / 100% 3px no-repeat,
+          linear-gradient(90deg, #ffffff18, #0000 30% 70%, #00000030), linear-gradient(#c41a35, #9a1027); }
       & #fromBlock::after { content: ''; position: absolute; z-index: -1; left: 42px; right: 42px; top: 28px; bottom: 0; border-radius: 6px;
         background: linear-gradient(160deg, #f6e08a, #d4a73a 45%, #b8861f 60%, #f0d478); box-shadow: inset 0 0 0 2px #8a6a1e, 0 2px 5px #0006; }
       & #fromBlock .label { color: #5a4510; }
       & #fromBlock .from { color: #3a2a08; }
       & #demo { color: #ffe6b8; }
-      & #again { background: #d4a73a; color: #3a2a08; }`,
-    art: `<div class="body"><div class="flakes"></div><div class="shine"></div></div>`,
-    mini: `<circle cy="-6" r="17" fill="#cfe6ff" stroke="#fff" stroke-width="2.500"/><g fill="#fff"><circle cx="-6" cy="-10" r="1.800"/><circle cx="5" cy="-15" r="1.500"/><circle cx="8" cy="-3" r="1.800"/><circle cx="-3" cy="1" r="1.400"/></g>
-      <path d="M-19 8H19L15 26H-15Z" fill="#8a5a2c"/><rect x="-8" y="12" width="16" height="7" rx="1.500" fill="#e3b94a"/>`
+      & #again { background: #f5c542; color: #3a2a08; }`,
+    // The house and family as they are in the cartoon, in its globe's own space (a circle of radius 176)
+    art: `<div class="globe"><svg viewBox="-176 -176 352 352"><g opacity=".62">
+        <path d="M-200 60Q-100 34 0 56T200 48V200H-200Z" fill="#dbe7fb"/>
+        <rect x="104" y="-128" width="24" height="60" fill="#8f3b34"/><rect x="-124" y="-52" width="248" height="140" fill="#c48a4c"/><path d="M-124-24H124M-124 4H124M-124 32H124M-124 60H124" stroke="#ad763c" stroke-width="3"/>
+        <path d="M-156-44L0-132L156-44Z" fill="#8a4b2a"/><path d="M-166-38Q-160-56-146-62L-8-140Q0-146 8-140L146-62Q160-56 166-38Q152-30 140-42L0-118L-140-42Q-152-30-166-38Z" fill="#fff"/>
+        <rect x="-104" y="-34" width="42" height="42" fill="#14224f" stroke="#fff8e7" stroke-width="5"/><rect x="62" y="-34" width="42" height="42" fill="#14224f" stroke="#fff8e7" stroke-width="5"/>
+        <g transform="translate(-84 88) scale(.68)">${person('gMom', { coat: '#7a3fb0', hat: '#f5c542', skin: '#c98a5e' })}</g>
+        <g transform="translate(84 88) scale(.72)">${person('gDad', { coat: '#b3472b', hat: '#14603a', skin: '#f6c9a4' })}</g>
+        <g transform="translate(0 84) scale(.5)">${person('gTot', { coat: '#1f9d55', hat: '#e11d3f', skin: '#dba67c', arms: 'up' })}</g>
+        <path d="M-200 92Q-90 76 0 90T200 84V200H-200Z" fill="#fff"/></g></svg>
+      <div class="haze"></div><div class="flakes"></div><div class="glass"></div><div class="shine"></div></div>`,
+    // Sizes the sphere to the card, or to the writing if that is taller, and sits it on the base with the writing inside
+    fit() {
+      const card = $('card'), to = $('toBlock'), from = $('fromBlock'), set = (k, v) => card.style.setProperty(k, v + 'px');
+      set('--pt', 0); set('--gap', 0);
+      const w = card.clientWidth, h = from.offsetTop - to.offsetTop, d = Math.max(w - 24, h + 120), top = 12;
+      const pt = Math.max(24, top + d / 2 - 4 - h / 2);
+      set('--d', d); set('--pt', pt); set('--gap', Math.max(0, top + d - 40 - pt - h));
+    },
+    mini: `<circle cy="-6" r="17" fill="#b9cff2" stroke="#fff" stroke-width="2.500"/><path d="M-8-6L0-13L8-6V2H-8Z" fill="#c48a4c" opacity=".7"/><g fill="#fff"><circle cx="-6" cy="-10" r="1.800"/><circle cx="5" cy="-15" r="1.500"/><circle cx="8" cy="-3" r="1.800"/><circle cx="-3" cy="1" r="1.400"/></g>
+      <path d="M-19 8H19L15 26H-15Z" fill="#b3122b"/><rect x="-19" y="8" width="38" height="3" fill="#f5c542"/><rect x="-8" y="14" width="16" height="7" rx="1.500" fill="#e3b94a"/>`
   },
 
   // Straight out of Dad's fireworks box
@@ -251,15 +278,15 @@ const LOOKS = {
 
   // What the lamp post saw
   tongue: {
-    css: `& { padding: 214px 46px 70px; color: #5a0f1e; }
+    css: `& { padding: 236px 46px 70px; color: #5a0f1e; }
       & .face { top: 52px; left: 0; right: 0; height: 190px; border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, #fbd6b6, #f0b08c 80%); }
       & .hat { top: 30px; left: 9%; right: 9%; height: 70px; border-radius: 50% 50% 10px 10px / 100% 100% 10px 10px;
         background: linear-gradient(#0000 calc(100% - 18px), #fff calc(100% - 18px)), repeating-linear-gradient(90deg, #e11d3f 0 9px, #c4152b 9px 12px); }
       & .bobble { top: 8px; left: 50%; margin-left: -22px; width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff, #e3e8f0); }
       & .features { top: 92px; left: 50%; margin-left: -120px; }
-      & .tongue { top: 196px; left: 24px; right: 24px; bottom: 0; border-radius: 36px 36px 50% 50% / 30px 30px 80px 80px;
-        background: linear-gradient(90deg, #e8607a, #f78a9c 28%, #fba3b1 50%, #f78a9c 72%, #e8607a); box-shadow: inset 0 -16px 24px #ffffff55; }
-      & .groove { top: 214px; bottom: 60px; left: 50%; width: 4px; margin-left: -2px; border-radius: 2px; background: #d4506a30; }
+      & .tongue { top: 178px; left: 24px; right: 24px; bottom: 0; border-radius: 0 0 50% 50% / 0 0 80px 80px; -webkit-clip-path: ${TONGUE}; clip-path: ${TONGUE};
+        background: linear-gradient(90deg, #e8607a, #f78a9c 28%, #fba3b1 50%, #f78a9c 72%, #e8607a); box-shadow: inset 0 -16px 24px #ffffff55, inset 0 26px 20px -14px #8a1a2ab0; }     /* shadow where it leaves the mouth */
+      & .groove { top: 200px; bottom: 60px; left: 50%; width: 4px; margin-left: -2px; border-radius: 2px; background: #d4506a30; }
       & .frost { left: 34px; right: 34px; bottom: 6px; height: 46px; background: radial-gradient(circle, #fff 0 2px, #0000 3px) 0 0 / 22px 17px, radial-gradient(circle, #ffffffaa 0 1.500px, #0000 2.500px) 9px 8px / 15px 13px;
         -webkit-mask: radial-gradient(ellipse 50% 100% at 50% 100%, #000 60%, #0000); mask: radial-gradient(ellipse 50% 100% at 50% 100%, #000 60%, #0000); }
       & .label { color: #8a2236; }
@@ -274,7 +301,7 @@ const LOOKS = {
         <g fill="#fff" stroke="#2b1a17" stroke-width="2"><ellipse cx="-38" cy="32" rx="19" ry="22"/><ellipse cx="38" cy="32" rx="19" ry="22"/></g>
         <g fill="#2b1a17"><circle cx="-28" cy="36" r="7"/><circle cx="28" cy="36" r="7"/></g><g fill="#fff"><circle cx="-26" cy="33" r="2.200"/><circle cx="30" cy="33" r="2.200"/></g>
         <circle cy="64" r="14" fill="#e11d3f"/><circle cx="-4" cy="59" r="4" fill="#fff" opacity=".6"/>
-        <ellipse cy="104" rx="84" ry="18" fill="#5a1a1a"/></svg>
+        <defs><clipPath id="gape"><ellipse cy="100" rx="70" ry="30"/></clipPath></defs><ellipse cy="100" rx="70" ry="30" fill="#4a1018"/><g clip-path="url(#gape)"><ellipse cy="128" rx="58" ry="24" fill="#7a2230"/><rect x="-48" y="64" width="96" height="16" rx="5" fill="#fff"/></g><ellipse cy="100" rx="70" ry="30" fill="none" stroke="#d07a74" stroke-width="5"/></svg>
       <div class="tongue"></div><div class="groove"></div><div class="frost"></div>`,
     mini: `<circle cy="-13" r="15" fill="#f6c9a4"/><path d="M-15-16Q-15-31 0-31Q15-31 15-16Z" fill="#e11d3f"/><circle cx="-5" cy="-12" r="3.500" fill="#fff"/><circle cx="5" cy="-12" r="3.500" fill="#fff"/><circle cx="-3.600" cy="-11.500" r="1.600"/><circle cx="3.600" cy="-11.500" r="1.600"/>
       <circle cy="-6" r="2.400" fill="#e11d3f"/><ellipse cy="-1" rx="9" ry="3" fill="#5a1a1a"/><path d="M-10-1H10V19Q10 27 0 27Q-10 27-10 19Z" fill="#f78a9c"/><path d="M-5 7H5M-5 14H5" stroke="#7a0f22" stroke-width="2"/>`
@@ -425,7 +452,9 @@ function fitNames() {
     while (el.scrollWidth > el.clientWidth + 1 && size > 18) el.style.fontSize = (size -= 2) + 'px';
     el.style.overflowWrap = el.style.wordBreak = '';
   }
+  if (lookNow && LOOKS[lookNow].fit) LOOKS[lookNow].fit();     // a design that fits itself to the writing
 }
+addEventListener('resize', () => { if (lookNow && LOOKS[lookNow].fit && !$('reveal').hidden) LOOKS[lookNow].fit(); });
 
 // The small tag for the cartoons to draw, or nothing for the plain one
 const miniArt = () => lookNow ? LOOKS[lookNow].mini : '';
