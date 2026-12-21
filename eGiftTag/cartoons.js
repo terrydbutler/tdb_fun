@@ -209,6 +209,16 @@ function critter(name, { fur, shade, dog = false, tag = '' }) {
     <circle cx="20" cy="-54" r="5.500" fill="#2b1a17"/><circle cx="39" cy="-54" r="5.500" fill="#2b1a17"/><circle cx="22" cy="-56" r="2" fill="#fff"/><circle cx="41" cy="-56" r="2" fill="#fff"/></g>`;
 }
 
+// A mouse, facing right, about a third the size of a cat. Its tail wags from .wag; pass a tag to tie it to the tail.
+function mouseArt(name, tag = '') {
+  return `<g class="${name}"><g class="wag"><path d="M0 0Q-12 6-20-2Q-28-10-36-4" fill="none" stroke="#e3a0a8" stroke-width="2.600"/>${tag && `<path d="M-36-4Q-42 0-41 6" fill="none" stroke="#e11d3f" stroke-width="2"/><g transform="translate(-42 30) rotate(6) scale(.8)">${tag}</g>`}</g>
+    <g class="stepA"><path d="M-8-5V-1M9-5V-1" stroke="#77737f" stroke-width="3.500"/></g><g class="stepB"><path d="M-3-5V-1M4-5V-1" stroke="#9c98a6" stroke-width="3.500"/></g>
+    <ellipse cy="-11" rx="16" ry="9.500" fill="#a9a6b3"/><circle cx="12" cy="-22" r="6" fill="#a9a6b3"/><circle cx="12" cy="-22" r="3.400" fill="#f2a7a0"/>
+    <circle cx="17" cy="-14" r="7" fill="#a9a6b3"/><path d="M20-19L30-13L20-8Z" fill="#a9a6b3"/><circle cx="30" cy="-13" r="2.200" fill="#f0647a"/>
+    <path d="M27-14L36-17M27-12L36-11" stroke="#fff" stroke-width=".9"/><circle cx="20" cy="-16" r="1.900" fill="#2b1a17"/><circle cx="20.600" cy="-16.700" r=".7" fill="#fff"/>
+    <path d="M21-10Q24-8 26-10" fill="none" stroke="#5a3a3a" stroke-width="1.100"/></g>`;
+}
+
 // A leaping reindeer, facing right, centred on its belly
 const reindeer = (name, nose = '#2b1a17') => `<g class="${name}"><g transform="translate(-48 -50)"><g class="hooves"><path d="M28 56L16 72L6 70M35 58L28 78L17 82M63 58L80 68L76 82M68 54L88 60L93 72" fill="none" stroke="#7a4a26" stroke-width="6"/></g><path d="M23 50L16 43" stroke="#7a4a26" stroke-width="6"/>
   <path d="M22 52Q24 42 40 44L62 44Q68 36 72 24L80 18L94 25Q95 30 88 31L82 32Q78 48 72 58Q68 64 58 62L36 62Q24 64 22 52Z" fill="#a86b3c"/>
@@ -282,18 +292,18 @@ Object.assign(scenes, {
         <rect x="-84" y="-126" width="168" height="126" rx="6" fill="#b3122b"/><g fill="#ffffff2e"><circle cx="-54" cy="-92" r="8"/><circle cx="-34" cy="-56" r="8"/><circle cx="-56" cy="-24" r="8"/><circle cx="54" cy="-92" r="8"/><circle cx="36" cy="-56" r="8"/><circle cx="56" cy="-24" r="8"/></g><rect x="-15" y="-126" width="30" height="126" fill="#f5c542"/>
         <ellipse class="opening" style="display:none" cy="-126" rx="82" ry="15" fill="#1d0d12"/>
         <g class="top"><path d="M0-158C-38-160-62-174-52-192S-10-190 0-158C10-190 42-210 52-192S38-160 0-158Z" fill="#f5c542" stroke="#c8921a" stroke-width="4"/><circle cy="-162" r="10" fill="#ffe08a" stroke="#c8921a" stroke-width="3"/><rect x="-93" y="-156" width="186" height="36" rx="7" fill="#e11d3f"/><rect x="-15" y="-156" width="30" height="36" fill="#f5c542"/></g></g>
-      ${litter.map(([name, fur, shade]) => critter(name, { fur, shade })).join('')}${critter('pup', { fur: '#d9a868', shade: '#8a5a2c', dog: true })}${critter('runt', { fur: '#f3d3a0', shade: '#d98b3f', tag: miniTag() })}`);
+      ${litter.map(([name, fur, shade]) => critter(name, { fur, shade })).join('')}${critter('pup', { fur: '#d9a868', shade: '#8a5a2c', dog: true })}${mouseArt('mouse', miniTag())}`);
     const crate = svg.get('crate'), lid = svg.get('top'), gap = svg.get('gap'), paws = [svg.get('swipeL'), svg.get('swipeR')];
-    const pets = [...litter.map(l => l[0]), 'pup', 'runt'].map(svg.get);
-    const [grey, ginger, snowy, shadow, pup, runt] = pets;
+    const pets = [...litter.map(l => l[0]), 'pup', 'mouse'].map(svg.get);
+    const [grey, ginger, snowy, shadow, pup, mouse] = pets;
     pose(crate, { x: 200, y: floor }); pose(lid, {}); show(gap, false);
     paws.forEach((p, i) => { pose(p, { x: i ? 60 : -60, y: -112 }); });
     pets.forEach(p => { show(p, false); pose(p, { x: 262, y: floor - 8, s: .4 }); });
     let hurry = 1;
     loop(svg, t => pets.forEach((p, i) => {
-      const k = t * 26 * hurry + i;
-      pose(p.querySelector('.stepA'), { x: 9 * hurry * Math.sin(k) }); pose(p.querySelector('.stepB'), { x: -9 * hurry * Math.sin(k) });
-      pose(p.querySelector('.wag'), { x: -26, y: -32, r: (p === pup ? 28 : 9) * Math.sin(t * (p === pup ? 30 : 7) + i) });
+      const k = t * 26 * hurry + i, stride = p === mouse ? 3 : 9;
+      pose(p.querySelector('.stepA'), { x: stride * hurry * Math.sin(k) }); pose(p.querySelector('.stepB'), { x: -stride * hurry * Math.sin(k) });
+      pose(p.querySelector('.wag'), p === mouse ? { x: -15, y: -10, r: 12 * Math.sin(t * 9) } : { x: -26, y: -32, r: (p === pup ? 28 : 9) * Math.sin(t * (p === pup ? 30 : 7) + i) });
     }));
 
     // A perfectly ordinary present
@@ -373,22 +383,25 @@ Object.assign(scenes, {
     ];
     await Promise.all(exits);
 
-    // …and one more
-    await sleep(250);
+    // The box goes quiet for a good long while… and then, one more
+    await sleep(1600);
     hurry = .35;
-    pose(runt, { x: 262, y: floor + 4, s: .7 });
-    show(runt); sound.mew(1.5);
-    await glide(runt, { x: 300, s: 1.5 }, 700, EASE.out);
-    say(svg, 'mew.', 320, 480, { size: 26, ms: 700 });
-    await sleep(500);
-    hurry = 1;
-    pose(runt, { sx: -1.5 });
-    await glide(runt, { x: 170, y: floor + 24 }, 650, EASE.both, 24);
+    pose(mouse, { x: 250, y: floor + 4, s: .5 });
+    show(mouse);
+    const squeak = (at = 0) => { tone(2300, 3300, .06, { type: 'triangle', vol: .07, at }); tone(3300, 2600, .08, { type: 'triangle', vol: .07, at: at + .06 }); };
+    await glide(mouse, { x: 290, s: 1 }, 600, EASE.out);
+    squeak(); squeak(.2);
+    await say(svg, 'squeak!', 310, floor - 62, { size: 26, ms: 700 });
+    hurry = 1.6;
+    pose(mouse, { sx: -1 });
+    await glide(mouse, { x: 200, y: floor + 24 }, 600, EASE.both, 14);
     hurry = 0;
-    // It has just noticed there is something on its tail
-    for (let i = 0; i < 5; i++) { pose(runt, { sx: -runt.pose.sx }); sound.munch(); await glide(runt, { x: 185 + (i % 2) * 14 }, 130, EASE.line, 10); }
-    say(svg, '!', runt.pose.x + 10, 480, { size: 54, fill: '#ffd65a', ms: 450 });
-    await sleep(600);
+    // …and it thinks this is the funniest thing that has ever happened
+    for (let i = 0; i < 7; i++) tone(rand(1900, 2300), rand(1500, 1700), .07, { type: 'triangle', vol: .06, at: i * .12 });
+    say(svg, 'hee hee hee!', 200, floor - 70, { size: 28, fill: '#ffd65a', ms: 900, r: -4 });
+    await tween(1000, t => pose(mouse, { y: floor + 24 - 6 * Math.abs(Math.sin(t * Math.PI * 6)), r: 6 * Math.sin(t * Math.PI * 12) }));
+    pose(mouse, { r: 0 });
+    await sleep(300);
     return handOver(svg.get('mini'));
   },
 
@@ -1398,8 +1411,8 @@ Object.assign(scenes, {
       <g class="glassFront"><g class="trot"><path d="M-14-14V0H-22M14-14V0H22" fill="none" stroke="#2b1a17" stroke-width="6"/></g><path d="M-38-104H38L32-14H-32Z" fill="#fff"/><ellipse cy="-104" rx="38" ry="6" fill="#eef4fb"/><path d="M-40-126L-32-14H32L40-126" fill="none" stroke="#cfe6f7" stroke-width="4"/>
         <circle cx="-12" cy="-68" r="4.500"/><circle cx="12" cy="-68" r="4.500"/><path d="M-20-80L-6-74M20-80L6-74" stroke="#000" stroke-width="3.500"/><path d="M-9-48Q0-56 9-48" fill="none" stroke="#000" stroke-width="3.500"/>
         <g class="splash" style="display:none" fill="#fff"><path class="crown" transform="translate(0 -104) scale(1 0)" d="M-38 2L-37-12L-31-3L-25-24L-17-5L-9-30L-2-7L6-31L14-6L22-25L29-4L36-14L38 2Z"/>
-          <g fill="none" stroke="#fff" stroke-linecap="round"><path class="spill" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" stroke-width="7" d="M-30-122Q-40-131-43-123L-37-48"/><path class="spill" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" stroke-width="6" d="M30-122Q40-131 43-123L38-68"/>
-            <path class="spill" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" stroke-width="5" d="M-18-124Q-36-133-42-125L-40-98"/><path class="spill" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" stroke-width="5" d="M18-124Q36-133 42-125L40-106"/></g>
+          <g fill="none" stroke="#fff" stroke-linecap="round"><path class="spill" pathLength="1" stroke-dasharray=".4 3" stroke-dashoffset=".4" stroke-width="7" d="M-30-122Q-40-131-43-123L-37-48"/><path class="spill" pathLength="1" stroke-dasharray=".4 3" stroke-dashoffset=".4" stroke-width="6" d="M30-122Q40-131 43-123L38-68"/>
+            <path class="spill" pathLength="1" stroke-dasharray=".4 3" stroke-dashoffset=".4" stroke-width="5" d="M-18-124Q-36-133-42-125L-40-98"/><path class="spill" pathLength="1" stroke-dasharray=".4 3" stroke-dashoffset=".4" stroke-width="5" d="M18-124Q36-133 42-125L40-106"/></g>
           <circle class="drop" r="5"/><circle class="drop" r="4"/><circle class="drop" r="4.5"/><circle class="drop" r="3"/><circle class="drop" r="3.5"/><circle class="drop" r="4"/><circle class="drop" r="3"/><circle class="drop" r="5"/><circle class="drop" r="3.5"/><circle class="drop" r="4"/><circle class="drop" r="3"/><circle class="drop" r="4.5"/></g></g>`);
     const man = svg.get('cookieMan'), glass = [svg.get('glassBack'), svg.get('glassFront')], strides = [svg.get('strideA'), svg.get('strideB')];
     const both = (p, ms, ease) => Promise.all(glass.map(g => glide(g, p, ms, ease)));
@@ -1452,8 +1465,13 @@ Object.assign(scenes, {
         d.el.setAttribute('cx', x.toFixed(1)); d.el.setAttribute('cy', y.toFixed(1));
         d.el.style.opacity = y > -4 || (sec > .1 && y > -104 && Math.abs(x) < 38) ? 0 : 1;     // gone into the milk, or reached the table
       });
-      spills.forEach((p, i) => p.style.strokeDashoffset = 1 - EASE.out(Math.max(0, Math.min(1, (t - .12 - i * .08) / .7))));
     });
+    // Each spill is a short stream that slides over the rim, runs down the outside of the glass and is gone
+    tween(2000, t => spills.forEach((p, i) => {
+      const k = Math.max(0, Math.min(1, (t - .06 - i * .05) / .8));
+      p.style.strokeDashoffset = .4 - 1.4 * EASE.in(k);
+      p.style.opacity = 1 - Math.max(0, (k - .7) / .3);
+    }));
     say(svg, 'SPLOOSH!', 200, 240, { size: 52, fill: '#ffd65a', ms: 700, r: -5 });
     shake(svg, 7);
     await sleep(1000);
