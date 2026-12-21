@@ -21,7 +21,7 @@ const ANIMATIONS = [
   ['cat', 'Cat vs. tree'],
   ['chimney', 'Stuck in the chimney'],
   ['lights', 'Dad and the lights'],
-  ['duct', 'Yippee! It’s Christmas!']
+  ['duct', 'Yippee Ki…ristmas!']
 ];
 const animationOptions = () => ANIMATIONS.map(([code, name]) => new Option(name, code));
 
