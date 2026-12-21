@@ -1094,7 +1094,7 @@ Object.assign(scenes, {
     const inhale = (from, until, seconds) => voice([from, until], seconds, { vol: .35, throat: 900 });
 
     // Clip, clop, closer and closer
-    const far = .37, near = 10.300, middle = 350;       // near: his nose is half the height of the screen
+    const far = .37, near = 3.100, middle = 350;       // near: his whole head, ears and all, just fits across the screen
     let last = 0;
     await tween(3900, t => {
       const s = far * Math.pow(near / far, t), k = (s - far) / (near - far), beat = t * 9, step = Math.sin(beat * Math.PI), steady = 1 - t * t;
