@@ -5,12 +5,13 @@ Scan an NFC tag on a gift, tap to unwrap, and an animation reveals who it is for
 | File | Purpose |
 |---|---|
 | `index.html` | The reveal page that tags open |
-| `maker.html` | Form that builds the link for each tag |
+| `maker.html` | Form that builds the link for each tag, and prints QR code tags |
 | `demo.html` | Demo with made-up gift details: pick an animation, or play them in order. Opens `index.html?demo` |
 | `taglink.js` | Scrambles and reads the links, lists the animations, and sets the Christmas lock dates |
 | `cartoons.js` | All fifteen animations, with their characters and sound effects |
 | `tags.js` | The gift tag design that each animation ends on |
 | `confetti.js` | [canvas-confetti](https://github.com/catdad/canvas-confetti) 1.9.3 (ISC license, © Kiril Vatev) |
+| `qrcode.js` | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 1.4.4 (MIT license, © Kazuhiko Arase), used by `maker.html` |
 | `../.nojekyll` | At the top of the repo; tells GitHub Pages to serve the files as they are |
 
 ## Link format
@@ -49,6 +50,16 @@ Renaming this folder, the repo or the GitHub account breaks tags that are alread
 2. In NFC Tools: Write > Add a record > URL / URI, and paste the link. Make sure `https://` appears only once.
 3. Tap Write and hold the top of the phone to the tag.
 4. Scan it to check. Before Christmas a good tag shows the countdown; a damaged one says so when tapped. Don't use NFC Tools' lock option, so the tag can be corrected or reused.
+
+## Print QR code tags
+
+A printed tag shows a QR code that opens the same gift as the NFC tag, so phones without NFC can scan it. Stick the NFC tag on the back.
+
+1. Fill in `maker.html` for a gift and tap **Add to print sheet**. Repeat for each gift; the sheet is kept in that browser until you clear it.
+2. Tap **Print sheet** and print at 100% ("Actual size"), on Letter or A4. Each page holds six 2 × 3.5 inch tags.
+3. Cut along the dashed lines, punch the circle for the ribbon, and scan each printed tag to check it.
+
+Untick "Show the To name on it" to print "Merry Christmas!" instead of the name. Keep messages short: a long one makes a dense code that is harder to scan, and the maker warns when that happens.
 
 ## Good to know
 

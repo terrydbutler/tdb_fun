@@ -23,6 +23,41 @@ input, textarea, select { display: block; width: 100%; margin-top: 5px; padding:
 #test, #next { background: #fff; color: #14603a; }
 .warn { color: #a30f26; font-weight: 600; }
 small { font-weight: 400; display: block; margin-top: 4px; }
+
+/* Printed tags: a QR code tag for each gift, with the NFC tag stuck on the back */
+h2 { font: bold 1.4rem Georgia, "Noto Serif", serif; color: #b3122b; margin: 40px 0 6px; padding-top: 22px; border-top: 2px dashed #e0c9a8; }
+h3 { font-size: 1.05rem; margin: 26px 0 6px; }
+.printed { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; margin-top: 14px; }
+.printed > div:last-child { flex: 1 1 200px; }
+#add, #print { background: #b3122b; border-color: #b3122b; color: #fff; }
+#clear { background: #fff; color: #b3122b; border-color: #b3122b; }
+button:disabled { opacity: .45; cursor: default; }
+#sheetList { list-style: none; padding: 0; margin: 0; }
+#sheetList li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #e0c9a8; }
+#sheetList li span { flex: 1; }
+#sheetList li button { padding: 6px 12px; font: inherit; font-size: .9rem; color: #b3122b; background: #fff; border: 1px solid #b3122b; border-radius: 6px; cursor: pointer; }
+#sheetEmpty { font-weight: 400; color: #7a5a4d; }
+
+/* One printed tag: 2 × 3.5 inches, cut along the dashed line */
+.ptag { width: 2in; height: 3.5in; padding: .09in; border: 1px dashed #aaa; background: #fff; color: #3a1a14; flex: none; }
+.ptag > div { height: 100%; border: 2.5px solid #b3122b; border-radius: .12in; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; text-align: center; padding: .06in .1in; }
+.punch { width: .2in; height: .2in; border-radius: 50%; border: 1.5px solid #b3122b; flex: none; }
+.pto { margin: 0; font: italic 9pt Georgia, "Noto Serif", serif; color: #7a5a4d; }
+.pname { margin: -.08in 0 0; font: bold 20pt/1.1 Georgia, "Noto Serif", serif; color: #b3122b; overflow-wrap: anywhere; max-width: 100%; }
+.pqr { display: block; width: 1.5in; height: 1.5in; flex: none; }
+.phint { margin: 0; font: 8pt/1.3 system-ui, -apple-system, Roboto, sans-serif; color: #3a1a14; }
+.phint b { color: #14603a; }
+
+/* Only the sheet prints: six tags to a page, which fits both Letter and A4 */
+#sheet { display: none; }
+@media print {
+  @page { margin: .4in; }
+  body { padding: 0; background: #fff; }
+  main { display: none; }
+  #sheet { display: block; }
+  .page { display: flex; flex-wrap: wrap; width: 6in; margin: 0 auto; break-after: page; }
+  .page:last-child { break-after: auto; }
+}
 </style>
 </head>
 <body>
@@ -45,8 +80,28 @@ small { font-weight: 400; display: block; margin-top: 4px; }
 <p id="local" class="warn" hidden>This address only works on this computer. Enter your https:// GitHub Pages address before writing tags.</p>
 <p><small>Test it skips the Christmas countdown. A tag written with the copied link shows the countdown until December 25.</small></p>
 <div class="row"><button id="copy">Copy link</button><a id="test" target="_blank" rel="noopener">Test it</a><button id="next">Next gift</button></div>
+
+<h2>Printed tag</h2>
+<p><small>A tag to print and tie to the gift, with the NFC tag stuck on its back. Scanning the code opens the same gift as tapping the NFC tag, including the countdown before Christmas.</small></p>
+<div class="printed">
+  <div id="preview"></div>
+  <div>
+    <label class="tick"><input id="showTo" type="checkbox" checked> Show the To name on it</label>
+    <p id="dense" class="warn" hidden>This code is very detailed, so it may be hard to scan once printed. Shorten the message, then scan the printed tag to check it.</p>
+    <p id="cantAdd" class="warn" hidden></p>
+    <div class="row"><button id="add">Add to print sheet</button></div>
+    <small>Add each gift's tag, then print them all at once. The sheet is kept on this device until you clear it.</small>
+  </div>
+</div>
+<h3>Print sheet</h3>
+<ul id="sheetList"></ul>
+<p id="sheetEmpty">No tags yet.</p>
+<div class="row"><button id="print">Print sheet</button><button id="clear">Clear sheet</button></div>
+<p><small>Print at 100% size ("Actual size", not "Fit to page"), six tags to a page. Cut along the dashed lines, punch the circle for the ribbon, and stick the NFC tag on the back.</small></p>
 </main>
+<div id="sheet"></div>
 <script src="taglink.js"></script>
+<script src="qrcode.js"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -67,7 +122,58 @@ function update() {
   $('size').className = url.length > MAX ? 'warn' : '';
   $('local').hidden = /^https:\/\/(?!localhost)/.test(base);
   $('copy').textContent = 'Copy link';
+  showPrinted(tag, url, base, query, url.length > MAX);
 }
+
+/* ---------- Printed tags ---------- */
+const escape = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+// The QR code as crisp SVG squares, with the standard quiet border of 4 squares
+function qrSvg(url) {
+  const qr = qrcode(0, 'M');
+  qr.addData(url); qr.make();
+  const n = qr.getModuleCount();
+  let d = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c + 4} ${r + 4}h1v1h-1z`;
+  return { svg: `<svg class="pqr" viewBox="0 0 ${n + 8} ${n + 8}" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="${n + 8}" height="${n + 8}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`, version: (n - 17) / 4 };
+}
+function printedTag({ url, to }) {
+  const size = to.length > 16 ? 13 : to.length > 10 ? 16 : 20;
+  return `<div class="ptag"><div><span class="punch"></span>${to ? `<p class="pto">To</p><p class="pname" style="font-size:${size}pt">${escape(to)}</p>` : '<p class="pname" style="font-size:15pt">Merry Christmas!</p>'}
+    ${qrSvg(url).svg}<p class="phint"><b>Scan</b> or <b>tap</b> your phone here to unwrap</p></div></div>`;
+}
+let current = null;
+function showPrinted(tag, url, base, query, tooLong) {
+  const to = $('showTo').checked ? tag.t : '';
+  current = { url, to, label: [tag.t && 'To ' + tag.t, tag.f && 'from ' + tag.f].filter(Boolean).join(', ') || 'No names' };
+  const why = !query ? 'Fill in the gift details first.' : tooLong ? 'The link is too long. Shorten the message.'
+    : !/^https:\/\/(?!localhost)/.test(base) ? 'Enter your https:// GitHub Pages address first.' : '';
+  $('cantAdd').textContent = why; $('cantAdd').hidden = !why || !query;
+  $('add').disabled = !!why;
+  $('preview').innerHTML = printedTag(current);
+  $('dense').hidden = qrSvg(url).version <= 15;
+}
+
+const sheet = (() => { try { return JSON.parse(localStorage.getItem('printSheet')) || []; } catch (e) { return []; } })();
+function showSheet() {
+  try { localStorage.setItem('printSheet', JSON.stringify(sheet)); } catch (e) {}
+  $('sheetList').innerHTML = sheet.map((t, i) => `<li><span>${escape(t.label)}</span><button data-i="${i}">Remove</button></li>`).join('');
+  $('sheetEmpty').hidden = sheet.length > 0;
+  $('print').disabled = $('clear').disabled = !sheet.length;
+  $('print').textContent = sheet.length ? `Print sheet (${sheet.length} tag${sheet.length > 1 ? 's' : ''})` : 'Print sheet';
+  // Six tags to a page
+  const pages = [];
+  for (let i = 0; i < sheet.length; i += 6) pages.push(`<div class="page">${sheet.slice(i, i + 6).map(printedTag).join('')}</div>`);
+  $('sheet').innerHTML = pages.join('');
+}
+$('add').onclick = () => {
+  sheet.push(current); showSheet();
+  $('add').textContent = 'Added';
+  setTimeout(() => { $('add').textContent = 'Add to print sheet'; }, 1500);
+};
+$('sheetList').onclick = e => { const i = e.target.dataset.i; if (i !== undefined) { sheet.splice(+i, 1); showSheet(); } };
+$('clear').onclick = () => { if (confirm('Remove all the tags from the print sheet?')) { sheet.length = 0; showSheet(); } };
+$('print').onclick = () => window.print();
+showSheet();
 document.querySelectorAll('input, textarea, select').forEach(el => el.addEventListener('input', update));
 
 $('copy').onclick = async () => {
