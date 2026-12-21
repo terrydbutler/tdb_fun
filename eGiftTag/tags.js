@@ -45,12 +45,12 @@ const lightString = (cls, [x0, y0], [cx, cy], [x1, y1]) => {
 // A line of music for the carol tag: treble clef at the left, notes in the middle and a barline at the right,
 // so it fits any width. Notes are [x, y, stem top, hollow], beams are [x, y, width], all in the notes' own space.
 const staff = (notes, beams, last) => [
-  `${svgUrl("viewBox='0 -22 34 82' width='34' height='82'", "<path d='M14 58C4 54 4 38 16 30C28 22 30 10 24 2C18 8 16 16 20 34L24 60C25 66 16 66 15 60' fill='none' stroke='#2a2118' stroke-width='2.400'/><circle cx='20' cy='36' r='7' fill='none' stroke='#2a2118' stroke-width='2.400'/>")} left center / auto 100% no-repeat`,
-  `${svgUrl("viewBox='0 -22 176 82' width='176' height='82'", "<g fill='#2a2118'>" +
+  `${svgUrl("viewBox='0 -18 38 78' width='38' height='78'", "<g fill='none' stroke='#2a2118' stroke-linecap='round'><path stroke-width='2.400' d='M11 63C11 71 23 71 22 62L18 4C17 -7 27 -9 27 1C27 12 10 18 6 31C2 44 10 57 22 57C33 57 37 46 32 38C28 31 15 32 15 43C15 49 20 51 23 49'/><path stroke-width='4.200' d='M24 11C18 17 9 22 6 31C3 41 7 52 15 55'/><path stroke-width='3.600' d='M32 45C32 51 28 56 21 57'/></g><circle cx='11' cy='63' r='3.400' fill='#2a2118'/>")} left center / auto 100% no-repeat`,
+  `${svgUrl("viewBox='0 -18 160 78' width='160' height='78'", "<g fill='#2a2118'>" +
     notes.map(([x, y, top, hollow]) => `<ellipse cx='${x}' cy='${y}' rx='6.500' ry='4.800' transform='rotate(-20 ${x} ${y})'${hollow ? " fill='none' stroke='#2a2118' stroke-width='2.200'" : ''}/><rect x='${x + 4.500}' y='${top}' width='2' height='${y - top - 1}'/>`).join('') +
-    beams.map(([x, y, w]) => `<rect x='${x}' y='${y}' width='${w}' height='5.500'/>`).join('') + "</g>")} center / auto 100% no-repeat`,
-  `${svgUrl("viewBox='0 -22 14 82' width='14' height='82'", last ? "<path d='M3 8V56' stroke='#2a2118' stroke-width='2'/><path d='M10 8V56' stroke='#2a2118' stroke-width='4.500'/>" : "<path d='M10 8V56' stroke='#2a2118' stroke-width='2'/>")} right center / auto 100% no-repeat`,
-  `${svgUrl("viewBox='0 0 100 60' preserveAspectRatio='none'", "<path d='M0 8H100M0 20H100M0 32H100M0 44H100M0 56H100' stroke='#3a2f25' stroke-width='1.200'/>")} 0 22px / 100% 60px no-repeat`
+    beams.map(([x, y, w]) => `<rect x='${x}' y='${y}' width='${w}' height='5.500'/>`).join('') + "</g>")} calc(50% + 19px) center / auto 100% no-repeat`,
+  `${svgUrl("viewBox='0 -18 14 78' width='14' height='78'", last ? "<path d='M3 8V56' stroke='#2a2118' stroke-width='2'/><path d='M10 8V56' stroke='#2a2118' stroke-width='4.500'/>" : "<path d='M10 8V56' stroke='#2a2118' stroke-width='2'/>")} right center / auto 100% no-repeat`,
+  `${svgUrl("viewBox='0 0 100 60' preserveAspectRatio='none'", "<path d='M0 8H100M0 20H100M0 32H100M0 44H100M0 56H100' stroke='#3a2f25' stroke-width='1.200'/>")} 0 18px / 100% 60px no-repeat`
 ].join(', ');
 
 const LOOKS = {
@@ -302,13 +302,13 @@ const LOOKS = {
 
   // The carol, with your names as the words
   carol: {
-    css: `& { padding: 66px 30px 30px; color: #2a2118; }
+    css: `& { padding: 90px 30px 24px; color: #2a2118; }
       & .body { top: 30px; border-radius: 4px; background: linear-gradient(#fbf6e6, #f1e7cc); box-shadow: inset 0 0 0 1px #d9cba6, inset 0 0 40px #d9c79f66; }
-      & .escape { top: 0; right: 14px; }
-      & #toBlock::before, & #fromBlock::before { content: ''; display: block; height: 82px; margin: 0 -10px 4px; }
-      & #toBlock::before { background: ${staff([[8, 32, 2], [36, 26, -4], [64, 14, -16], [92, 26, -12], [120, 38, -12], [148, 32, 2]], [[96.500, -12, 32]], false)}; }
+      & .escape { top: 34px; right: 12px; width: 72px; height: 59px; }     /* on the paper, above the first staff */
+      & #toBlock::before, & #fromBlock::before { content: ''; display: block; height: 78px; margin: 0 -10px 4px; }
+      & #toBlock::before { background: ${staff([[8, 32, 2], [34, 26, -4], [60, 14, -16], [86, 26, -12], [112, 38, -12], [138, 32, 2]], [[90.500, -12, 28]], false)}; }
       /* "…and a happy new year", to the final barline */
-      & #fromBlock::before { margin-top: 10px; background: ${staff([[8, 44, 14], [36, 44, 14], [64, 38, 8], [92, 20, -10], [120, 32, 2], [154, 26, -4, true]], [[12.500, 14, 30]], true)}; }
+      & #fromBlock::before { margin-top: 4px; background: ${staff([[8, 44, 14], [34, 44, 14], [60, 38, 8], [86, 20, -10], [112, 32, 2], [144, 26, -4, true]], [[12.500, 14, 28]], true)}; }
       & .label { color: #7a6a55; font-variant: small-caps; letter-spacing: .06em; }
       & .to, & .from { font-style: italic; }
       & .msg { border-color: #c8b78f; }
