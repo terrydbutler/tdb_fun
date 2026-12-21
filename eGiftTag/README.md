@@ -59,7 +59,7 @@ A printed tag shows a QR code that opens the same gift as the NFC tag, so phones
 2. Tap **Print sheet** and print at 100% ("Actual size"), on Letter or A4. Each page holds six 2 × 3.5 inch tags.
 3. Cut along the dashed lines, punch the circle for the ribbon, and scan each printed tag to check it.
 
-Untick "Show the To name on it" to print "Merry Christmas!" instead of the name. Keep messages short: a long one makes a dense code that is harder to scan, and the maker warns when that happens.
+Each tag can show the To name, the From name and the message: tick the ones you want. With none of them ticked it prints "Merry Christmas!". The code is printed a little smaller when the From name or the message is on the tag, and a message too long for the tag is cut short with "…" (the maker tells you). Keep messages short: a long one makes a dense code that is harder to scan, and the maker warns when that happens.
 
 ## Good to know
 
