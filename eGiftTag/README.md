@@ -34,7 +34,7 @@ Without `a`, each phone plays the animations in random order and sees all of the
 
 ## Christmas lock
 
-From November 1 until the start of December 25, tags show a countdown instead of the gift. It repeats every year and uses the phone's own clock. Tick "Can be opened before Christmas" in `maker.html` to leave a gift unlocked. The dates are in `lockedUntil` in `taglink.js`.
+From November 1 until the start of December 25, tags show a countdown instead of the gift. It repeats every year and uses the phone's own clock. "Can be opened before Christmas" in `maker.html` starts ticked, so a gift opens straight away; untick it to lock that gift until Christmas. The dates are in `lockedUntil` in `taglink.js`.
 
 ## Publish
 
@@ -49,7 +49,7 @@ Renaming this folder, the repo or the GitHub account breaks tags that are alread
 1. On the iPhone, fill in `maker.html` and tap **Copy link**.
 2. In NFC Tools: Write > Add a record > URL / URI, and paste the link. Make sure `https://` appears only once.
 3. Tap Write and hold the top of the phone to the tag.
-4. Scan it to check. Before Christmas a good tag shows the countdown; a damaged one says so when tapped. Don't use NFC Tools' lock option, so the tag can be corrected or reused.
+4. Scan it to check. A good tag opens its gift, or shows the countdown if it is locked until Christmas; a damaged one says so when tapped. Don't use NFC Tools' lock option, so the tag can be corrected or reused.
 
 ## Print QR code tags
 
@@ -59,7 +59,7 @@ A printed tag shows a QR code that opens the same gift as the NFC tag, so phones
 2. Tap **Print sheet** and print at 100% ("Actual size"), on Letter or A4. Each page holds six 2 × 3.5 inch tags.
 3. Cut along the dashed lines, punch the circle for the ribbon, and scan each printed tag to check it.
 
-Each tag can show the To name, the From name and the message: tick the ones you want. With none of them ticked it prints "Merry Christmas!". The code is printed a little smaller when the From name or the message is on the tag, and a message too long for the tag is cut short with "…" (the maker tells you). Keep messages short: a long one makes a dense code that is harder to scan, and the maker warns when that happens.
+Each tag can show the To name, the From name and the message. All three start ticked; untick any you want to leave off. With none of them ticked it prints "Merry Christmas!". The code is printed a little smaller when the From name or the message is on the tag, and a message too long for the tag is cut short with "…" (the maker tells you). Keep messages short: a long one makes a dense code that is harder to scan, and the maker warns when that happens.
 
 ## Good to know
 
