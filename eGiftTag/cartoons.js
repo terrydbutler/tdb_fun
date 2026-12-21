@@ -1396,7 +1396,11 @@ Object.assign(scenes, {
         <path class="grin" d="M-10-86Q0-76 10-86" fill="none" stroke="#fff" stroke-width="3"/><ellipse class="yell" style="display:none" cy="-83" rx="6" ry="7" fill="#5a3018" stroke="#fff" stroke-width="2"/>
         <g class="prize" style="display:none" transform="translate(44 -88) rotate(12)">${miniTag()}</g></g>
       <g class="glassFront"><g class="trot"><path d="M-14-14V0H-22M14-14V0H22" fill="none" stroke="#2b1a17" stroke-width="6"/></g><path d="M-38-104H38L32-14H-32Z" fill="#fff"/><ellipse cy="-104" rx="38" ry="6" fill="#eef4fb"/><path d="M-40-126L-32-14H32L40-126" fill="none" stroke="#cfe6f7" stroke-width="4"/>
-        <circle cx="-12" cy="-68" r="4.500"/><circle cx="12" cy="-68" r="4.500"/><path d="M-20-80L-6-74M20-80L6-74" stroke="#000" stroke-width="3.500"/><path d="M-9-48Q0-56 9-48" fill="none" stroke="#000" stroke-width="3.500"/></g>`);
+        <circle cx="-12" cy="-68" r="4.500"/><circle cx="12" cy="-68" r="4.500"/><path d="M-20-80L-6-74M20-80L6-74" stroke="#000" stroke-width="3.500"/><path d="M-9-48Q0-56 9-48" fill="none" stroke="#000" stroke-width="3.500"/>
+        <g class="splash" style="display:none" fill="#fff"><path class="crown" transform="translate(0 -104) scale(1 0)" d="M-38 2L-37-12L-31-3L-25-24L-17-5L-9-30L-2-7L6-31L14-6L22-25L29-4L36-14L38 2Z"/>
+          <g fill="none" stroke="#fff" stroke-linecap="round"><path class="spill" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" stroke-width="7" d="M-30-122Q-40-131-43-123L-37-48"/><path class="spill" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" stroke-width="6" d="M30-122Q40-131 43-123L38-68"/>
+            <path class="spill" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" stroke-width="5" d="M-18-124Q-36-133-42-125L-40-98"/><path class="spill" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" stroke-width="5" d="M18-124Q36-133 42-125L40-106"/></g>
+          <circle class="drop" r="5"/><circle class="drop" r="4"/><circle class="drop" r="4.5"/><circle class="drop" r="3"/><circle class="drop" r="3.5"/><circle class="drop" r="4"/><circle class="drop" r="3"/><circle class="drop" r="5"/><circle class="drop" r="3.5"/><circle class="drop" r="4"/><circle class="drop" r="3"/><circle class="drop" r="4.5"/></g></g>`);
     const man = svg.get('cookieMan'), glass = [svg.get('glassBack'), svg.get('glassFront')], strides = [svg.get('strideA'), svg.get('strideB')];
     const both = (p, ms, ease) => Promise.all(glass.map(g => glide(g, p, ms, ease)));
     const y = 556;
@@ -1429,19 +1433,34 @@ Object.assign(scenes, {
     glide(svg.get('cane'), { x: 620, r: 500 }, 900, EASE.out, 120).then(() => show(svg.get('cane'), false));
     glass.forEach(g => pose(g, { r: 0 }));
     both({ x: 200, y: 590, s: 1.9 }, 900);
-    await glide(man, { x: 200, y: 310, r: 360, s: 1.25 }, 900, EASE.out, 60);
+    await glide(man, { x: 200, y: 310, r: 360, s: 1.15 }, 900, EASE.out, 60);
+    // Straight down, upright, deep enough that the milk hides every bit of him
+    pose(man, { r: 0 });
     sound.fall();
-    await glide(man, { y: 575, r: 540 }, 480, EASE.in);
+    await glide(man, { y: 550 }, 480, EASE.in);
     sound.splash();
     show(man, false);
-    fire({ particleCount: 90, spread: 80, startVelocity: 34, ticks: 110, shapes: ['circle'], colors: ['#ffffff', '#f1f6fc', '#dfe9f5'], origin: spot(svg, 200, 390) });
+    // The milk jumps up in a crown, flings drops out over the rim and spills down the outside of the glass
+    const splash = svg.get('splash'), crown = svg.get('crown'), spills = [...splash.querySelectorAll('.spill')];
+    const drops = [...splash.querySelectorAll('.drop')].map((el, i) => { const x = rand(-30, 30); return { el, x, vx: (i % 2 ? 1 : -1) * rand(40, 100), vy: -rand(140, 240) }; });
+    show(splash);
+    tween(1200, t => {
+      const sec = t * 1.2;
+      crown.setAttribute('transform', `translate(0 -104) scale(${1 + .2 * t} ${Math.sin(Math.min(1, t / .5) * Math.PI)})`);
+      drops.forEach(d => {
+        const x = d.x + d.vx * sec, y = -104 + d.vy * sec + 300 * sec * sec;
+        d.el.setAttribute('cx', x.toFixed(1)); d.el.setAttribute('cy', y.toFixed(1));
+        d.el.style.opacity = y > -4 || (sec > .1 && y > -104 && Math.abs(x) < 38) ? 0 : 1;     // gone into the milk, or reached the table
+      });
+      spills.forEach((p, i) => p.style.strokeDashoffset = 1 - EASE.out(Math.max(0, Math.min(1, (t - .12 - i * .08) / .7))));
+    });
     say(svg, 'SPLOOSH!', 200, 240, { size: 52, fill: '#ffd65a', ms: 700, r: -5 });
     shake(svg, 7);
     await sleep(1000);
     tone(200, 500, .15, { vol: .12 }); tone(260, 600, .15, { vol: .12, at: .2 });
     talk(man, false);
     show(man); show(svg.get('prize'));
-    pose(man, { r: 0, y: 590 });
+    pose(man, { r: 0, y: 550 });     // still hidden in the milk
     await glide(man, { y: 462, r: 8 }, 700, EASE.back);
     loop(svg, t => pose(man, { y: 462 + 6 * Math.sin(t * 3), r: 8 * Math.cos(t * 2) }));
     await say(svg, 'Worth it.', 200, 250, { size: 30, ms: 800 });
