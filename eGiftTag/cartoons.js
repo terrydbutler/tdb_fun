@@ -1740,31 +1740,39 @@ Object.assign(scenes, {
   // Yippee Ki…ristmas! Somebody crawls up the air duct with a lit lighter to deliver a present, deadpan and sarcastic
   async duct() {
     snow.level = 0;
-    // One-point perspective: the near end of the duct is the screen, the far end a glowing grate
-    const far = [168, 262, 232, 326], near = [-60, -60, 460, 760];
-    const ring = k => far.map((f, i) => near[i] + (f - near[i]) * k);
-    const seams = [.38, .58, .71, .8, .86, .905, .935].map(k => { const [l, t, r, b] = ring(k); return `M${l} ${t}H${r}V${b}H${l}Z`; }).join('');
-    const rivets = [.38, .58, .71, .8].map(k => { const [l, t, r, b] = ring(k), size = 7 * (1 - k) + 1.200; return [.2, .4, .6, .8].map(f => `<circle cx="${l + (r - l) * f}" cy="${t + size * 2}" r="${size}"/><circle cx="${l + (r - l) * f}" cy="${b - size * 2}" r="${size}"/><circle cx="${l + size * 2}" cy="${t + (b - t) * f}" r="${size}"/><circle cx="${r - size * 2}" cy="${t + (b - t) * f}" r="${size}"/>`).join(''); }).join('');
+    // A low, wide duct in one-point perspective, seen from inside it near the ceiling. The world is in
+    // duct units (W wide, H high, z = distance from us); P() turns a point into screen coordinates.
+    const F = 400, VY = 170, CY = 285, W = 600, H = 300, ZF = 4000, A = .67, X0 = 18, HY = 69;     // HY: his chin rests on the floor
+    const P = (x, y, z) => [200 + x * F / z, VY + (CY - y) * F / z];
+    const f1 = n => n.toFixed(1);
+    const box = z => { const [l, t] = P(-W / 2, H, z), [r, b] = P(W / 2, 0, z); return [l, t, r, b]; };
+    const [fl, ft, fr, fb] = box(ZF), [nl, nt, nr, nb] = box(5);
+    const seams = [520, 720, 980, 1320, 1800, 2450, 3200].map(z => { const [l, t, r, b] = box(z); return `M${f1(l)} ${f1(t)}H${f1(r)}V${f1(b)}H${f1(l)}Z`; }).join('');
+    const rivets = [520, 720, 980, 1320].map(z => {
+      const size = 5 * F / z;
+      return [-225, -75, 75, 225].map(x => [P(x, H - 8, z + 20), P(x, 8, z + 20)]).concat([90, 180].map(y => [P(-W / 2 + 8, y, z + 20), P(W / 2 - 8, y, z + 20)]))
+        .flat().map(([x, y]) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(size)}"/>`).join('');
+    }).join('');
+    const grate = [1, 2, 3].map(i => `M${f1(fl)} ${f1(ft + (fb - ft) * i / 4)}H${f1(fr)}`).join('') + [1, 2, 3, 4, 5].map(i => `M${f1(fl + (fr - fl) * i / 6)} ${f1(ft)}V${f1(fb)}`).join('');
     const svg = cartoon(`<defs>
-        <linearGradient id="dctFloor" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#8c9db0"/><stop offset="1" stop-color="#c9d8e6"/></linearGradient>
-        <linearGradient id="dctTop" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3d4c5e"/><stop offset="1" stop-color="#9fb2c6"/></linearGradient>
-        <linearGradient id="dctSide" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#55677b"/><stop offset="1" stop-color="#b5c6d6"/></linearGradient>
-        <linearGradient id="dctSideR" x1="1" y1="0" x2="0" y2="0"><stop stop-color="#55677b"/><stop offset="1" stop-color="#b5c6d6"/></linearGradient>
+        <linearGradient id="dctFloor" gradientUnits="userSpaceOnUse" x1="0" y1="${f1(fb)}" x2="0" y2="760"><stop stop-color="#c9d8e6"/><stop offset="1" stop-color="#7f90a4"/></linearGradient>
+        <linearGradient id="dctTop" gradientUnits="userSpaceOnUse" x1="0" y1="-60" x2="0" y2="${f1(ft)}"><stop stop-color="#2f3b4a"/><stop offset="1" stop-color="#9fb2c6"/></linearGradient>
+        <linearGradient id="dctSide" gradientUnits="userSpaceOnUse" x1="-60" y1="0" x2="${f1(fl)}" y2="0"><stop stop-color="#4b5c70"/><stop offset="1" stop-color="#b5c6d6"/></linearGradient>
+        <linearGradient id="dctSideR" gradientUnits="userSpaceOnUse" x1="460" y1="0" x2="${f1(fr)}" y2="0"><stop stop-color="#4b5c70"/><stop offset="1" stop-color="#b5c6d6"/></linearGradient>
         <radialGradient id="dctGlow"><stop stop-color="#f4fbff"/><stop offset=".35" stop-color="#cfe6ff" stop-opacity=".7"/><stop offset="1" stop-color="#cfe6ff" stop-opacity="0"/></radialGradient>
         <radialGradient id="dctFire"><stop stop-color="#ffd27a" stop-opacity=".75"/><stop offset=".45" stop-color="#ff9a3c" stop-opacity=".28"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient>
         <linearGradient id="dctChrome" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#8d949e"/><stop offset=".35" stop-color="#f1f4f7"/><stop offset=".6" stop-color="#b9c0c9"/><stop offset="1" stop-color="#7d848e"/></linearGradient>
         <pattern id="dctPlaid" width="44" height="44" patternUnits="userSpaceOnUse"><rect width="44" height="44" fill="#b3262e"/><path d="M0 11H44M0 33H44" stroke="#1f5a2e" stroke-width="10" opacity=".75"/><path d="M11 0V44M33 0V44" stroke="#1f5a2e" stroke-width="10" opacity=".6"/><path d="M0 22H44M22 0V44" stroke="#2b1a17" stroke-width="2" opacity=".5"/></pattern></defs>
-      <path d="M-60-60H460L232 262H168Z" fill="url(#dctTop)"/><path d="M-60 760H460L232 326H168Z" fill="url(#dctFloor)"/>
-      <path d="M-60-60L168 262V326L-60 760Z" fill="url(#dctSide)"/><path d="M460-60L232 262V326L460 760Z" fill="url(#dctSideR)"/>
-      <path d="M-60-60L168 262M460-60L232 262M-60 760L168 326M460 760L232 326" stroke="#33404e" stroke-width="3"/>
+      <path d="M${f1(nl)} ${f1(nt)}H${f1(nr)}L${f1(fr)} ${f1(ft)}H${f1(fl)}Z" fill="url(#dctTop)"/><path d="M${f1(nl)} ${f1(nb)}H${f1(nr)}L${f1(fr)} ${f1(fb)}H${f1(fl)}Z" fill="url(#dctFloor)"/>
+      <path d="M${f1(nl)} ${f1(nt)}L${f1(fl)} ${f1(ft)}V${f1(fb)}L${f1(nl)} ${f1(nb)}Z" fill="url(#dctSide)"/><path d="M${f1(nr)} ${f1(nt)}L${f1(fr)} ${f1(ft)}V${f1(fb)}L${f1(nr)} ${f1(nb)}Z" fill="url(#dctSideR)"/>
+      <path d="M${f1(nl)} ${f1(nt)}L${f1(fl)} ${f1(ft)}M${f1(nr)} ${f1(nt)}L${f1(fr)} ${f1(ft)}M${f1(nl)} ${f1(nb)}L${f1(fl)} ${f1(fb)}M${f1(nr)} ${f1(nb)}L${f1(fr)} ${f1(fb)}" stroke="#33404e" stroke-width="3"/>
       <path d="${seams}" fill="none" stroke="#5f7084" stroke-width="3"/><g fill="#55657a">${rivets}</g>
-      <rect x="168" y="262" width="64" height="64" fill="#eef7ff"/><path d="M168 278H232M168 294H232M168 310H232M184 262V326M200 262V326M216 262V326" stroke="#9fb2c6" stroke-width="2.500"/>
-      <circle cx="200" cy="294" r="170" fill="url(#dctGlow)" opacity=".8"/>
+      <rect x="${f1(fl)}" y="${f1(ft)}" width="${f1(fr - fl)}" height="${f1(fb - ft)}" fill="#eef7ff"/><path d="${grate}" stroke="#9fb2c6" stroke-width="2"/>
+      <ellipse cx="200" cy="${f1((ft + fb) / 2)}" rx="150" ry="90" fill="url(#dctGlow)" opacity=".8"/>
+      <g class="body"></g>
       <g class="hero">
-        <path d="M-200 320V-40Q-205-150-110-172Q-60-180 0-178Q60-180 110-172Q205-150 200-40V320Z" fill="url(#dctPlaid)"/>
-        <path d="M-52-176L0-128L52-176" fill="#8f1d24" stroke="#6e151b" stroke-width="5"/>
         <path class="cordBack" d="M-190-92Q-170-168-90-160Q-20-152 0-150Q60-150 110-166Q178-176 192-96" fill="none" stroke="#1d3a22" stroke-width="5"/>
-        <rect x="-38" y="-210" width="76" height="70" fill="#d99c72"/>
+        <rect x="-38" y="-210" width="76" height="70" fill="#d99c72"/><path d="M-52-150Q0-128 52-150L56-130Q0-108-56-130Z" fill="#8f1d24" stroke="#6e151b" stroke-width="5"/>
         <g class="head" transform="rotate(-30 0 -150)">
         <circle cx="-92" cy="-210" r="22" fill="#eab48a"/><circle cx="92" cy="-210" r="22" fill="#eab48a"/><circle cx="-92" cy="-210" r="11" fill="#d99c72"/><circle cx="92" cy="-210" r="11" fill="#d99c72"/>
         <ellipse cy="-215" rx="92" ry="105" fill="#eab48a"/>
@@ -1782,16 +1790,19 @@ Object.assign(scenes, {
         <path class="smirk" style="display:none" d="M-40-146Q-6-136 22-144Q40-150 50-166" fill="none" stroke="#5a2a1a" stroke-width="6"/>
         <path class="mutter" style="display:none" d="M-34-148Q2-118 46-160Q14-142-34-148Z" fill="#5a1a1a" stroke="#5a2a1a" stroke-width="4"/>
         </g>
-        <g class="armL"><path d="M0 0L-20 85" stroke="url(#dctPlaid)" stroke-width="62"/><path d="M-20 85L62 120" stroke="#eab48a" stroke-width="42"/><path d="M-30 62L-8 70" stroke="#7d1a20" stroke-width="12"/><circle cx="70" cy="123" r="27" fill="#eab48a"/>
-          <path class="cordFront" d="M-40 30Q-66 92-16 98Q18 102 12 80Q6 60 38 76Q60 90 40 104" fill="none" stroke="#1d3a22" stroke-width="5"/>
+        <!-- Propped up on his elbows: each arm's origin is its elbow, resting on the duct floor -->
+        <g class="armL"><path d="M0 0L-30-125" stroke="url(#dctPlaid)" stroke-width="66"/><path d="M0 0L20-56" stroke="url(#dctPlaid)" stroke-width="60"/><path d="M4-62L34-51" stroke="#7d1a20" stroke-width="12"/>
+          <path d="M20-56L33-92" stroke="#eab48a" stroke-width="42"/><circle cx="36" cy="-98" r="27" fill="#eab48a"/>
+          <path class="cordFront" d="M-28-110Q-40-50 0-44Q34-38 26-70Q20-92 46-84Q64-76 54-56" fill="none" stroke="#1d3a22" stroke-width="5"/>
           <g class="tagHang">${miniTag()}</g></g>
-        <g class="armR"><path d="M0 0L20 85" stroke="url(#dctPlaid)" stroke-width="62"/><path d="M20 85L-62 120" stroke="#eab48a" stroke-width="42"/><path d="M30 62L8 70" stroke="#7d1a20" stroke-width="12"/>
-          <g class="fireGlow"><circle r="95" fill="url(#dctFire)"/></g>
+        <g class="armR"><path d="M0 0L30-125" stroke="url(#dctPlaid)" stroke-width="66"/><path d="M0 0L-22-62" stroke="url(#dctPlaid)" stroke-width="60"/><path d="M-6-68L-36-57" stroke="#7d1a20" stroke-width="12"/>
+          <path d="M-22-62L-36-110" stroke="#eab48a" stroke-width="42"/>
+          <g transform="translate(32 -241)"><g class="fireGlow"><circle r="95" fill="url(#dctFire)"/></g>
           <g class="lighter"><rect x="-49" y="22" width="15" height="42" rx="4" fill="url(#dctChrome)" stroke="#5d646e" stroke-width="3" transform="rotate(16 -49 64)"/>
             <rect x="-84" y="46" width="26" height="20" rx="2" fill="#dde2e8" stroke="#5d646e" stroke-width="3"/><path d="M-78 52V60M-71 52V60M-64 52V60" stroke="#5d646e" stroke-width="2.500"/>
             <rect x="-90" y="64" width="38" height="56" rx="6" fill="url(#dctChrome)" stroke="#5d646e" stroke-width="3"/><path d="M-90 72H-52" stroke="#5d646e" stroke-width="2"/>
             <g class="flame"><path d="M0 0C-15-5-16-27 0-56C16-27 15-5 0 0Z" fill="#ff9d2e"/><path d="M0 0C-8-3-8-17 0-33C8-17 8-3 0 0Z" fill="#fff1a8"/><ellipse cy="-3" rx="4" ry="5" fill="#4aa8ff" opacity=".75"/></g></g>
-          <circle cx="-70" cy="123" r="27" fill="#eab48a"/><path d="M-90 108Q-80 100-66 104" fill="none" stroke="#c4835a" stroke-width="4"/></g>
+          <circle cx="-70" cy="123" r="27" fill="#eab48a"/><path d="M-90 108Q-80 100-66 104" fill="none" stroke="#c4835a" stroke-width="4"/></g></g>
       </g>`);
     const hero = svg.get('hero'), armL = svg.get('armL'), armR = svg.get('armR'), tag = svg.get('tagHang');
     const flame = svg.get('flame'), glow = svg.get('fireGlow'), look = svg.get('look'), browL = svg.get('browL');
@@ -1808,32 +1819,65 @@ Object.assign(scenes, {
       cord.after(g);
       bulbs.push(...g.querySelectorAll('.bulb'));
     }
-    pose(tag, { x: 40, y: 146, r: 8, s: 1.700 });
+    pose(tag, { x: 56, y: -22, r: 8, s: 1.500 });
 
-    // Elbow over elbow toward us; every pull goes bonk on the sheet metal
-    // He starts part way down the duct and ends so close that his head and shoulders fill it
-    let p = .42, phase = 0, pace = 0, then = 0;
-    const place = () => pose(hero, { x: 200 + 22 * p * p, y: 330 + 255 * p, s: .14 + 1.08 * p * p });
+    // His body lies flat along the duct floor behind his head: boots, legs, seat and sweater, each built
+    // from slices across the body at its distance behind his head (dz), drawn far to near.
+    // Each slice is the arch of the body's cross-section there: w wide and h high, off the floor.
+    const parts = [
+      ['#3b2a20', [-1, 1].flatMap(side => Array.from({ length: 7 }, (_, i) => { const dz = 1090 - i * 15; return { dz, x: 112 * side, w: 78, h: 55 + 45 * (dz - 1000) / 90, leg: side }; }))],
+      ['#34507a', [-1, 1].flatMap(side => Array.from({ length: 25 }, (_, i) => { const dz = 990 - i * 15; return { dz, x: (55 + (dz - 620) * .15) * side, w: 104 - (dz - 620) * .07, h: 78 - (dz - 620) * .07, leg: side }; }))],
+      ['#34507a', Array.from({ length: 10 }, (_, i) => { const dz = 610 - i * 15; return { dz, x: 0, w: 232, h: 96 + 18 * Math.sin(Math.PI * (dz - 470) / 140) }; })],
+      ['url(#dctPlaid)', Array.from({ length: 30 }, (_, i) => { const dz = 470 - i * 15; return { dz, x: 0, w: dz < 90 ? 200 + (dz - 30) * 1.3 : 280 - (dz - 90) * .12, h: dz < 90 ? 110 + (dz - 30) * .4 : 134 - (dz - 90) * .1, chest: 1 }; })]
+    ];
+    const NS = 'http://www.w3.org/2000/svg', body = svg.get('body');
+    for (const [fill, slices] of parts) {
+      // An outline layer under a fill layer, so each part has one outline round its whole shape
+      const under = document.createElementNS(NS, 'g'), over = document.createElementNS(NS, 'g');
+      under.setAttribute('fill', '#2b1a17'); under.setAttribute('stroke', '#2b1a17'); under.setAttribute('stroke-width', '5'); over.setAttribute('fill', fill);
+      body.append(under, over);
+      for (const s of slices) { s.a = under.appendChild(document.createElementNS(NS, 'path')); s.b = over.appendChild(document.createElementNS(NS, 'path')); }
+    }
+    let zh = 750, sway = 0, kick = [0, 0];
+    const drawBody = () => {
+      for (const [, slices] of parts) for (const s of slices) {
+        const z = zh + s.dz, k = F / z;
+        // the shoulders roll as he crawls, and a knee comes up on each pull
+        const knee = s.leg ? kick[s.leg < 0 ? 0 : 1] * Math.exp(-Math.pow((s.dz - 820) / 90, 2)) : 0;
+        const x = X0 + s.x + sway * (s.chest ? (500 - s.dz) / 500 : s.leg ? -.5 : -.3) + knee * (s.leg || 0) * .4;
+        const cx = 200 + x * k, fy = VY + CY * k, rx = s.w / 2 * k, ry = (s.h + knee) * k;
+        const dd = `M${f1(cx - rx)} ${f1(fy)}A${f1(rx)} ${f1(ry)} 0 0 1 ${f1(cx + rx)} ${f1(fy)}Z`;
+        s.a.setAttribute('d', dd); s.b.setAttribute('d', dd);
+      }
+    };
+
+    // Elbow over elbow toward us; every pull goes bonk on the sheet metal.
+    // He starts part way down the duct and ends so close that his head and shoulders fill it.
+    let p = 0, phase = 0, pace = 0, then = 0, bob = 0;
+    const near = 290, far = 750;
+    const place = () => { zh = 1 / (1 / far + (1 / near - 1 / far) * p); pose(hero, { x: 200 + X0 * F / zh, y: VY + (CY + HY - bob) * F / zh, s: A * F / zh }); };
     const bonk = () => { const v = .3 + .7 * p; tone(150, 70, .14, { type: 'square', vol: .06 * v }); noise(.1, { pitch: 600, vol: .35 * v }); if (Math.random() < .5) sound.bells(); };
-    place();
+    place(); drawBody();
     loop(svg, t => {
       const dt = Math.min(.05, t - then); then = t;
       const before = Math.floor(phase); phase += dt * pace;
       if (pace && Math.floor(phase) !== before) bonk();
       const k = phase * Math.PI, l = Math.max(0, Math.sin(k)), r = Math.max(0, -Math.sin(k)), moving = Math.min(1, pace);
-      const spread = 165 - 45 * p * p;     // arms tuck in as he nears, so they stay on screen
-      pose(armL, { x: -spread, y: -100 - 36 * l * moving, r: -7 * l * moving }); pose(armR, { x: spread, y: -100 - 36 * r * moving, r: 7 * r * moving });
+      pose(armL, { x: -182, y: -103 - 34 * l * moving, r: -8 * l * moving }); pose(armR, { x: 182, y: -103 - 34 * r * moving, r: 8 * r * moving });
+      sway = 22 * Math.sin(k) * moving; kick = [40 * r * moving, 40 * l * moving]; bob = 8 * Math.abs(Math.sin(k)) * moving;
+      if (moving) place();
       pose(hero, { r: 2.500 * Math.sin(k) * moving });
+      drawBody();
       // The flame dances and stays upright however the arm tips
       pose(flame, { x: -71, y: 46, sx: 1 + .07 * Math.sin(t * 23) + flare * .3, sy: 1 + .1 * Math.sin(t * 17) + .06 * Math.sin(t * 41) + flare, r: 5 * Math.sin(t * 7) - armR.pose.r });
       pose(glow, { x: -71, y: 22, s: .9 + .08 * Math.sin(t * 19) + flare * .5 });
       if (flapping) { const open = Math.sin(t * 15) > 0; show(svg.get('mutter'), open); show(svg.get('smirk'), !open); }
       bulbs.forEach((b, i) => { if (!b.dataset.dead) b.style.opacity = Math.sin(t * 5 + i * 2.300) > -.3 ? 1 : .35; });
     });
-    const crawl = (to, ms) => { pace = 2.600; const from = p; return tween(ms, t => { p = from + (to - from) * t; place(); }).then(() => { pace = 0; }); };
+    const crawl = (to, ms) => { pace = 2.600; const from = p; return tween(ms, t => { p = from + (to - from) * t; place(); }).then(() => { pace = 0; bob = 0; place(); }); };
 
     await sleep(300);
-    await crawl(.72, 2200);
+    await crawl(.45, 2200);
 
     // A bulb catches on a seam and pops. He winces, shrugs, and keeps going.
     const dead = bulbs[bulbs.length - 4];
@@ -1900,13 +1944,13 @@ Object.assign(scenes, {
 
     // He tugs the tag off the lights, winks, and flicks it to you
     sound.click();
-    await glide(tag, { y: 164, r: -6 }, 110); await glide(tag, { y: 140, r: 4 }, 140);
+    await glide(tag, { y: -4, r: -6 }, 110); await glide(tag, { y: -22, r: 4 }, 140);
     show(svg.get('eyes').querySelector('.irisR'), false); show(svg.get('eyes').querySelector('.pupilR'), false); show(svg.get('eyes').querySelector('.glintR'), false);
     svg.get('eyes').children[1].style.display = 'none'; show(svg.get('lidR'), false);
     show(svg.get('wink')); pose(svg.get('browR'), { y: 8 });
     await sleep(500);
     sound.twang();
-    await glide(tag, { x: 30, y: 40, r: -40, s: 2.600 }, 260, EASE.out);
+    await glide(tag, { x: 60, y: -150, r: -30, s: 2.400 }, 260, EASE.out);
     return handOver(svg.get('mini'));
   }
 });
