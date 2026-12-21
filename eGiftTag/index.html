@@ -63,6 +63,10 @@ svg { display: block; width: 100%; overflow: visible; }
 #again { margin-top: 20px; padding: 12px 24px; border-radius: 99px; background: #14603a; color: #fff; font-size: 1.05rem; transition: opacity .4s; }
 #again:disabled { opacity: .35; cursor: default; }
 #demo { display: block; margin-top: 20px; }
+/* In the demo, the menu starts on the first screen, under the gift, and moves onto the tag after the first animation */
+#introPick { position: fixed; z-index: 7; left: 0; right: 0; bottom: max(5vh, 18px); display: flex; justify-content: center; padding: 0 20px; }
+#introPick #demo { width: min(100%, 340px); margin: 0; color: #fff; font-size: 1.05rem; text-shadow: 0 2px 8px #000a; }
+.picking #intro { padding-bottom: 96px; }
 #demo select { display: block; width: 100%; margin-top: 6px; padding: 11px; font: 1rem Georgia, "Noto Serif", serif; color: #3a1a14; background: #fff; border: 2px solid #14603a; border-radius: 10px; }
 
 /* Scene pieces */
@@ -77,6 +81,7 @@ svg { display: block; width: 100%; overflow: visible; }
 <canvas id="snow"></canvas>
 
 <button id="intro"><span class="prompt" id="above">Who is this for?</span><span id="introGift"></span><span class="prompt" id="below">Tap to unwrap</span></button>
+<div id="introPick" hidden></div>
 
 <main id="reveal" hidden>
   <div class="card" id="card" tabindex="-1">
@@ -293,6 +298,12 @@ async function play(forced) {
   unlockSound();
   hushJingle();
   $('intro').hidden = true;
+  if (demo && !$('introPick').hidden) {     // the menu moves from the first screen onto the tag
+    $('introPick').hidden = true;
+    document.body.classList.remove('picking');
+    $('demo').firstChild.nodeValue = 'Next animation';
+    $('card').insertBefore($('demo'), $('again'));
+  }
   $('reveal').hidden = true;
   stage.innerHTML = '';
   snow.level = .12;
@@ -352,6 +363,12 @@ if (demo) {
   $('pick').append(...animationOptions());
   $('demo').hidden = calm;
   $('again').textContent = 'Play';
+  if (!calm) {     // choose the first animation before unwrapping, instead of always starting with the first in the list
+    $('demo').firstChild.nodeValue = 'Choose an animation';
+    $('introPick').append($('demo'));
+    $('introPick').hidden = false;
+    document.body.classList.add('picking');
+  }
 }
 </script>
 <script src="cartoons.js"></script>
