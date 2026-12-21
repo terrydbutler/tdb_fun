@@ -1,7 +1,7 @@
 'use strict';
 /* All fifteen animations, added to the scenes in index.html (which must load first).
    To add one, write another async function below that ends with handOver(), and add its
-   name to ANIMATIONS in taglink.js. The name is also the value for &a= in a link.
+   name to ANIMATIONS in taglink.js, and give it a tag design in tags.js if you like. The name is also the value for &a= in a link.
    Each is drawn in a 400 x 700 space that is scaled to fit the screen. Backgrounds are
    drawn far past those edges so they fill any screen shape. */
 
@@ -169,7 +169,8 @@ const sound = {
 };
 
 /* ---------- Props and characters, mostly drawn with their feet at 0,0 ---------- */
-const miniTag = (name = 'mini') => `<g class="${name}"><path d="M-16-12L0-27L16-12V26H-16Z" fill="#fff8e7" stroke="#b3122b" stroke-width="4"/><circle cy="-13" r="4" fill="#f5c542"/><path d="M-8 3H8M-8 12H8" stroke="#b3122b" stroke-width="3"/></g>`;
+// The small gift tag, drawn in the design of this animation's tag when tags.js has one
+const miniTag = (name = 'mini') => `<g class="${name}">${typeof miniArt === 'function' && miniArt() || `<path d="M-16-12L0-27L16-12V26H-16Z" fill="#fff8e7" stroke="#b3122b" stroke-width="4"/><circle cy="-13" r="4" fill="#f5c542"/><path d="M-8 3H8M-8 12H8" stroke="#b3122b" stroke-width="3"/>`}</g>`;
 const ground = (y, color = '#f4f8ff') => `<path d="M-2000 ${y}H-100Q50 ${y - 18} 200 ${y}T500 ${y}H2400V2500H-2000Z" fill="${color}"/>`;
 const room = (wall, stripe) => `<rect x="-2000" y="-1500" width="4400" height="2060" fill="${wall}"/><path d="${Array.from({ length: 45 }, (_, i) => `M${-1980 + i * 100}-1500V550`).join('')}" stroke="${stripe}" stroke-width="22"/>
   <rect x="-2000" y="548" width="4400" height="16" fill="#e9dcc3"/><rect x="-2000" y="564" width="4400" height="2000" fill="#7a4b2a"/><path d="M-2000 610H2400M-2000 670H2400" stroke="#693e21" stroke-width="3"/>`;

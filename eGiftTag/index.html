@@ -52,7 +52,7 @@ svg { display: block; width: 100%; overflow: visible; }
   margin: auto; width: 100%; max-width: 400px; padding: 20px 26px 26px; text-align: center;
   color: #3a1a14; background: #fff8e7; border-radius: 22px;
   border: 10px solid #b3122b; outline: 2px dashed #f5c542; outline-offset: -7px;
-  box-shadow: 0 18px 50px #000a;
+  box-shadow: 0 18px 50px #000a; position: relative; isolation: isolate;
 }
 .hole { width: 22px; height: 22px; margin: 0 auto 14px; border-radius: 50%; background: #1c2f6b; box-shadow: 0 0 0 5px #f5c542; }
 .label { color: #14603a; font-style: italic; font-size: 1.1rem; }
@@ -80,6 +80,7 @@ svg { display: block; width: 100%; overflow: visible; }
 
 <main id="reveal" hidden>
   <div class="card" id="card" tabindex="-1">
+    <div class="look" id="look" aria-hidden="true"></div>
     <div class="hole"></div>
     <div id="toBlock"><p class="label">To</p><h1 class="to" id="to"></h1></div>
     <p class="msg" id="msg"></p>
@@ -297,11 +298,14 @@ async function play(forced) {
   snow.level = .12;
   let start;         // a scene can return the transform its tag should fly in from
   try {
-    if (!calm) start = await scenes[demo ? forced : choose(forced)]();
+    const name = calm ? '' : demo ? forced : choose(forced);
+    try { dressCard(name); } catch (e) { console.error(e); }     // each animation has its own tag design
+    if (name) start = await scenes[name]();
   } catch (e) { console.error(e); }     // whatever happens, still show the tag
   $('again').disabled = true;
   $('reveal').hidden = false;
   $('reveal').scrollTop = 0;
+  try { fitNames(); } catch (e) { console.error(e); }
   move($('card'), calm ? [{ opacity: 0 }, { opacity: 1 }]
     : [{ opacity: 0, transform: start || 'scale(.2) rotate(-12deg)' }, { opacity: 1, transform: 'none' }], 750, calm ? 'ease' : 'cubic-bezier(.3,1.5,.6,1)');
   $('card').focus({ preventScroll: true });
@@ -351,5 +355,6 @@ if (demo) {
 }
 </script>
 <script src="cartoons.js"></script>
+<script src="tags.js"></script>
 </body>
 </html>
