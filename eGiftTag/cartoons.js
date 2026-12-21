@@ -1466,8 +1466,8 @@ Object.assign(scenes, {
     pose(heap, { x: 200, y: 650, sx: 1.4, sy: .01 }); show(heap, false); pose(tag, { x: 200, y: -300 });
     const sway = loop(svg, t => singers.forEach((s, i) => pose(s, { r: 4 * Math.sin(t * 4 + i) })));
 
-    // "We wish you a merry Christmas"
-    const notes = [[392, 1], [523, 1], [523, .5], [587, .5], [523, .5], [494, .5], [440, 1], [440, 1], [440, 1], [587, 1], [587, .5], [659, .5], [587, .5], [523, .5], [494, 1]];
+    // "We wish you a merry Christmas, we wish you a merry Christmas, we…"
+    const notes = [[392, 1], [523, 1], [523, .5], [587, .5], [523, .5], [494, .5], [440, 1], [440, 1], [440, 1], [587, 1], [587, .5], [659, .5], [587, .5], [523, .5], [494, 1], [392, 1], [392, 1]];
     let n = 0;
     for (const [freq, beats] of notes) {
       const ms = beats * 270;
@@ -1479,11 +1479,13 @@ Object.assign(scenes, {
       await sleep(ms * .3);
     }
 
-    // The high note nobody asked for
+    // "…WIIIIISH": everyone starts the word, and only one of them finishes it
+    singers.forEach(s => talk(s, true));
+    tone(659, 659, .3, { type: 'triangle', vol: .09 }); tone(329.6, 329.6, .3, { vol: .06 });
+    tone(659, 2300, 1.9, { type: 'sawtooth', vol: .06 }); tone(664, 2340, 1.9, { type: 'triangle', vol: .08 });
+    await sleep(270);
     sway();
-    talk(star, true);
-    tone(700, 2300, 1.9, { type: 'sawtooth', vol: .06 }); tone(710, 2340, 1.9, { type: 'triangle', vol: .08 });
-    singers.forEach((s, i) => { if (s !== star) glide(s, { r: i < 2 ? -13 : 13, x: s.pose.x + (i < 2 ? -8 : 10) }, 400); });
+    singers.forEach((s, i) => { if (s !== star) { talk(s, false); glide(s, { r: i < 2 ? -13 : 13, x: s.pose.x + (i < 2 ? -8 : 10) }, 400); } });
     const belt = loop(svg, t => pose(star, { s: .78 + .28 * Math.min(1, t) + .02 * Math.sin(t * 60), r: 3 * Math.sin(t * 50) }));
     say(svg, 'LAAAAAAA!', 200, 445, { size: 56, fill: '#ffd65a', ms: 1500, r: -5 });
     shake(svg, 5, 1800);

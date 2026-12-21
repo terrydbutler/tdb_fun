@@ -42,6 +42,17 @@ const lightString = (cls, [x0, y0], [cx, cy], [x1, y1]) => {
   }).join('')}</svg>`;
 };
 
+// A line of music for the carol tag: treble clef at the left, notes in the middle and a barline at the right,
+// so it fits any width. Notes are [x, y, stem top, hollow], beams are [x, y, width], all in the notes' own space.
+const staff = (notes, beams, last) => [
+  `${svgUrl("viewBox='0 -22 34 82' width='34' height='82'", "<path d='M14 58C4 54 4 38 16 30C28 22 30 10 24 2C18 8 16 16 20 34L24 60C25 66 16 66 15 60' fill='none' stroke='#2a2118' stroke-width='2.400'/><circle cx='20' cy='36' r='7' fill='none' stroke='#2a2118' stroke-width='2.400'/>")} left center / auto 100% no-repeat`,
+  `${svgUrl("viewBox='0 -22 176 82' width='176' height='82'", "<g fill='#2a2118'>" +
+    notes.map(([x, y, top, hollow]) => `<ellipse cx='${x}' cy='${y}' rx='6.500' ry='4.800' transform='rotate(-20 ${x} ${y})'${hollow ? " fill='none' stroke='#2a2118' stroke-width='2.200'" : ''}/><rect x='${x + 4.500}' y='${top}' width='2' height='${y - top - 1}'/>`).join('') +
+    beams.map(([x, y, w]) => `<rect x='${x}' y='${y}' width='${w}' height='5.500'/>`).join('') + "</g>")} center / auto 100% no-repeat`,
+  `${svgUrl("viewBox='0 -22 14 82' width='14' height='82'", last ? "<path d='M3 8V56' stroke='#2a2118' stroke-width='2'/><path d='M10 8V56' stroke='#2a2118' stroke-width='4.500'/>" : "<path d='M10 8V56' stroke='#2a2118' stroke-width='2'/>")} right center / auto 100% no-repeat`,
+  `${svgUrl("viewBox='0 0 100 60' preserveAspectRatio='none'", "<path d='M0 8H100M0 20H100M0 32H100M0 44H100M0 56H100' stroke='#3a2f25' stroke-width='1.200'/>")} 0 22px / 100% 60px no-repeat`
+].join(', ');
+
 const LOOKS = {
   // A parcel that should never have been posted
   box: {
@@ -294,13 +305,10 @@ const LOOKS = {
     css: `& { padding: 66px 30px 30px; color: #2a2118; }
       & .body { top: 30px; border-radius: 4px; background: linear-gradient(#fbf6e6, #f1e7cc); box-shadow: inset 0 0 0 1px #d9cba6, inset 0 0 40px #d9c79f66; }
       & .escape { top: 0; right: 14px; }
-      & #toBlock::before, & #fromBlock::before { content: ''; display: block; height: 60px; margin: 0 -10px 4px;
-        background: ${svgUrl("viewBox='0 0 300 60' preserveAspectRatio='xMidYMid meet'",
-          "<g fill='#2a2118'><path d='M14 58C4 54 4 38 16 30C28 22 30 10 24 2C18 8 16 16 20 34L24 60C25 66 16 66 15 60' fill='none' stroke='#2a2118' stroke-width='2.400'/><circle cx='20' cy='36' r='7' fill='none' stroke='#2a2118' stroke-width='2.400'/>" +
-          [[70, 32], [104, 26], [138, 20], [172, 26], [206, 38], [240, 32]].map(([x, y]) => `<ellipse cx='${x}' cy='${y}' rx='6.500' ry='4.800' transform='rotate(-20 ${x} ${y})'/><rect x='${x + 4.500}' y='${y - 30}' width='2' height='30'/>`).join('') +
-          "<rect x='172' y='-6' width='42' height='6'/><path d='M288 8V56' stroke='#2a2118' stroke-width='2'/><path d='M294 8V56' stroke='#2a2118' stroke-width='4.500'/></g>")} center / contain no-repeat,
-          ${svgUrl("viewBox='0 0 100 60' preserveAspectRatio='none'", "<path d='M0 8H100M0 20H100M0 32H100M0 44H100M0 56H100' stroke='#3a2f25' stroke-width='1.200'/>")} 0 0 / 100% 60px no-repeat; }
-      & #fromBlock::before { transform: scaleX(-1); margin-top: 10px; }
+      & #toBlock::before, & #fromBlock::before { content: ''; display: block; height: 82px; margin: 0 -10px 4px; }
+      & #toBlock::before { background: ${staff([[8, 32, 2], [36, 26, -4], [64, 14, -16], [92, 26, -12], [120, 38, -12], [148, 32, 2]], [[96.500, -12, 32]], false)}; }
+      /* "…and a happy new year", to the final barline */
+      & #fromBlock::before { margin-top: 10px; background: ${staff([[8, 44, 14], [36, 44, 14], [64, 38, 8], [92, 20, -10], [120, 32, 2], [154, 26, -4, true]], [[12.500, 14, 30]], true)}; }
       & .label { color: #7a6a55; font-variant: small-caps; letter-spacing: .06em; }
       & .to, & .from { font-style: italic; }
       & .msg { border-color: #c8b78f; }
