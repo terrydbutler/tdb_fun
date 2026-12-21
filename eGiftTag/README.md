@@ -8,7 +8,7 @@ Scan an NFC tag on a gift, tap to unwrap, and an animation reveals who it is for
 | `maker.html` | Form that builds the link for each tag, and prints QR code tags |
 | `demo.html` | Demo with made-up gift details: pick an animation, or play them in order. Opens `index.html?demo` |
 | `taglink.js` | Scrambles and reads the links, lists the animations, and sets the Christmas lock dates |
-| `cartoons.js` | All fifteen animations, with their characters and sound effects |
+| `cartoons.js` | All sixteen animations, with their characters and sound effects |
 | `tags.js` | The gift tag design that each animation ends on |
 | `confetti.js` | [canvas-confetti](https://github.com/catdad/canvas-confetti) 1.9.3 (ISC license, © Kiril Vatev) |
 | `qrcode.js` | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 1.4.4 (MIT license, © Kazuhiko Arase), used by `maker.html` |

@@ -1735,5 +1735,123 @@ Object.assign(scenes, {
     tone(120, 120, .9, { type: 'sawtooth', vol: .04 });
     await sleep(1000);
     return handOver(neon);
+  },
+
+  // Somebody is crawling through the air duct to deliver a present, and a few Christmas lights won't stop him
+  async duct() {
+    snow.level = 0;
+    // One-point perspective: the near end of the duct is the screen, the far end a glowing grate
+    const far = [168, 262, 232, 326], near = [-60, -60, 460, 760];
+    const ring = k => far.map((f, i) => near[i] + (f - near[i]) * k);
+    const seams = [.38, .58, .71, .8, .86, .905, .935].map(k => { const [l, t, r, b] = ring(k); return `M${l} ${t}H${r}V${b}H${l}Z`; }).join('');
+    const rivets = [.38, .58, .71, .8].map(k => { const [l, t, r, b] = ring(k), size = 7 * (1 - k) + 1.200; return [.2, .4, .6, .8].map(f => `<circle cx="${l + (r - l) * f}" cy="${t + size * 2}" r="${size}"/><circle cx="${l + (r - l) * f}" cy="${b - size * 2}" r="${size}"/><circle cx="${l + size * 2}" cy="${t + (b - t) * f}" r="${size}"/><circle cx="${r - size * 2}" cy="${t + (b - t) * f}" r="${size}"/>`).join(''); }).join('');
+    const svg = cartoon(`<defs>
+        <linearGradient id="dctFloor" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#8c9db0"/><stop offset="1" stop-color="#c9d8e6"/></linearGradient>
+        <linearGradient id="dctTop" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3d4c5e"/><stop offset="1" stop-color="#9fb2c6"/></linearGradient>
+        <linearGradient id="dctSide" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#55677b"/><stop offset="1" stop-color="#b5c6d6"/></linearGradient>
+        <linearGradient id="dctSideR" x1="1" y1="0" x2="0" y2="0"><stop stop-color="#55677b"/><stop offset="1" stop-color="#b5c6d6"/></linearGradient>
+        <radialGradient id="dctGlow"><stop stop-color="#f4fbff"/><stop offset=".35" stop-color="#cfe6ff" stop-opacity=".7"/><stop offset="1" stop-color="#cfe6ff" stop-opacity="0"/></radialGradient>
+        <linearGradient id="dctBeam" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fff6c0" stop-opacity=".8"/><stop offset="1" stop-color="#fff6c0" stop-opacity="0"/></linearGradient>
+        <pattern id="dctPlaid" width="44" height="44" patternUnits="userSpaceOnUse"><rect width="44" height="44" fill="#b3262e"/><path d="M0 11H44M0 33H44" stroke="#1f5a2e" stroke-width="10" opacity=".75"/><path d="M11 0V44M33 0V44" stroke="#1f5a2e" stroke-width="10" opacity=".6"/><path d="M0 22H44M22 0V44" stroke="#2b1a17" stroke-width="2" opacity=".5"/></pattern></defs>
+      <path d="M-60-60H460L232 262H168Z" fill="url(#dctTop)"/><path d="M-60 760H460L232 326H168Z" fill="url(#dctFloor)"/>
+      <path d="M-60-60L168 262V326L-60 760Z" fill="url(#dctSide)"/><path d="M460-60L232 262V326L460 760Z" fill="url(#dctSideR)"/>
+      <path d="M-60-60L168 262M460-60L232 262M-60 760L168 326M460 760L232 326" stroke="#33404e" stroke-width="3"/>
+      <path d="${seams}" fill="none" stroke="#5f7084" stroke-width="3"/><g fill="#55657a">${rivets}</g>
+      <rect x="168" y="262" width="64" height="64" fill="#eef7ff"/><path d="M168 278H232M168 294H232M168 310H232M184 262V326M200 262V326M216 262V326" stroke="#9fb2c6" stroke-width="2.500"/>
+      <circle cx="200" cy="294" r="170" fill="url(#dctGlow)" opacity=".8"/>
+      <g class="hero">
+        <g class="beam"><path d="M225 22L520-150L560 80Z" fill="url(#dctBeam)" opacity=".45"/></g>
+        <path d="M-200-40Q-205-150-110-172Q-60-180 0-178Q60-180 110-172Q205-150 200-40Z" fill="url(#dctPlaid)"/>
+        <path d="M-52-176L0-128L52-176" fill="#8f1d24" stroke="#6e151b" stroke-width="5"/>
+        <path class="cordBack" d="M-190-92Q-170-168-90-160Q-20-152 0-150Q60-150 110-166Q178-176 192-96" fill="none" stroke="#1d3a22" stroke-width="5"/>
+        <rect x="-38" y="-210" width="76" height="70" fill="#d99c72"/>
+        <circle cx="-92" cy="-210" r="22" fill="#eab48a"/><circle cx="92" cy="-210" r="22" fill="#eab48a"/><circle cx="-92" cy="-210" r="11" fill="#d99c72"/><circle cx="92" cy="-210" r="11" fill="#d99c72"/>
+        <ellipse cy="-215" rx="92" ry="105" fill="#eab48a"/>
+        <ellipse cy="-150" rx="74" ry="46" fill="#5a3a2a" opacity=".2"/><ellipse cx="-50" cy="-168" rx="20" ry="10" fill="#4a4f57" opacity=".35"/><ellipse cx="56" cy="-282" rx="16" ry="7" fill="#4a4f57" opacity=".3"/>
+        <path d="M-96-236Q-104-290-70-312L-78-336-44-318-36-350-8-322 10-356 26-320 52-346 58-314 88-330 80-300Q104-270 96-236Q88-276 60-290Q0-300-60-290Q-88-276-96-236Z" fill="#6b4226"/>
+        <g class="hat"><path d="M-100-286Q-92-380 10-392Q104-398 150-338Q170-306 178-270Q150-318 104-318L100-296Z" fill="#d3172f"/><path d="M-110-300Q0-330 112-300L108-270Q0-298-104-270Z" fill="#fff" stroke="#e8e0d0" stroke-width="3"/><circle cx="180" cy="-262" r="21" fill="#fff"/></g>
+        <path d="M-72-262L-18-252" stroke="#4a2c18" stroke-width="10"/><path class="browR" d="M20-254L74-270" stroke="#4a2c18" stroke-width="10"/>
+        <g class="eyes"><ellipse cx="-42" cy="-228" rx="19" ry="15" fill="#fff"/><ellipse cx="42" cy="-228" rx="19" ry="15" fill="#fff"/><g fill="#4d7aa0"><circle cx="-40" cy="-227" r="9"/><circle class="irisR" cx="40" cy="-227" r="9"/></g><g fill="#1c1410"><circle cx="-40" cy="-227" r="4.500"/><circle class="pupilR" cx="40" cy="-227" r="4.500"/></g><circle cx="-37" cy="-231" r="2.500" fill="#fff"/><circle class="glintR" cx="43" cy="-231" r="2.500" fill="#fff"/></g>
+        <path class="wink" style="display:none" d="M22-226Q42-238 62-226" fill="none" stroke="#3a2414" stroke-width="5"/>
+        <path class="squint" style="display:none" d="M-60-236L-28-228L-60-220M60-236L28-228L60-220" fill="none" stroke="#3a2414" stroke-width="5"/>
+        <path d="M0-214Q-14-180-4-170Q8-164 18-176" fill="none" stroke="#c4835a" stroke-width="5"/>
+        <path class="grin" d="M-42-140Q0-118 46-152" fill="none" stroke="#5a2a1a" stroke-width="6"/>
+        <g class="yell" style="display:none"><path d="M-50-152Q0-90 52-152Z" fill="#5a1a1a"/><path d="M-46-150H48L42-138H-40Z" fill="#fff"/></g>
+        <g class="armL"><path d="M0 0L-20 85" stroke="url(#dctPlaid)" stroke-width="62"/><path d="M-20 85L62 120" stroke="#eab48a" stroke-width="42"/><path d="M-30 62L-8 70" stroke="#7d1a20" stroke-width="12"/><circle cx="70" cy="123" r="27" fill="#eab48a"/>
+          <path class="cordFront" d="M-40 30Q-66 92-16 98Q18 102 12 80Q6 60 38 76Q60 90 40 104" fill="none" stroke="#1d3a22" stroke-width="5"/>
+          <g class="tagHang">${miniTag()}</g></g>
+        <g class="armR"><path d="M0 0L20 85" stroke="url(#dctPlaid)" stroke-width="62"/><path d="M20 85L-62 120" stroke="#eab48a" stroke-width="42"/><path d="M30 62L8 70" stroke="#7d1a20" stroke-width="12"/>
+          <rect x="-96" y="100" width="70" height="24" rx="7" fill="#3a3f46"/><rect x="-112" y="94" width="20" height="36" rx="5" fill="#5b636e"/><ellipse cx="-112" cy="112" rx="5" ry="15" fill="#fff6c0"/><circle cx="-70" cy="123" r="27" fill="#eab48a"/></g>
+      </g>`);
+    const hero = svg.get('hero'), armL = svg.get('armL'), armR = svg.get('armR'), beam = svg.get('beam'), tag = svg.get('tagHang');
+    // String the bulbs along both runs of wire, hanging down from it
+    const colors = ['#ff304f', '#3ddc84', '#ffd65a', '#4aa8ff', '#c77dff'];
+    const bulbs = [];
+    for (const [cord, n, from] of [[svg.get('cordBack'), 8, .04], [svg.get('cordFront'), 5, .06]]) {
+      const length = cord.getTotalLength(), g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      for (let i = 0; i < n; i++) {
+        const at = cord.getPointAtLength(length * (from + (1 - from * 2) * i / (n - 1))), color = colors[(bulbs.length + i) % colors.length];
+        g.innerHTML += `<g transform="translate(${at.x.toFixed(1)} ${at.y.toFixed(1)}) rotate(${(i % 2 ? 18 : -18)})"><rect x="-4" y="-2" width="8" height="8" fill="#1d3a22"/><ellipse class="bulb" cy="13" rx="7" ry="10" fill="${color}" style="filter:drop-shadow(0 0 5px ${color})"/></g>`;
+      }
+      cord.after(g);
+      bulbs.push(...g.querySelectorAll('.bulb'));
+    }
+    pose(tag, { x: 40, y: 146, r: 8, s: 1.700 });
+
+    // Elbow over elbow toward us; every pull goes bonk on the sheet metal
+    let p = 0, phase = 0, pace = 0, then = 0;
+    const place = () => pose(hero, { x: 200, y: 330 + 270 * p, s: .14 + .86 * p * p });     // stops with his hands and the tag in view
+    const bonk = () => { const v = .3 + .7 * p; tone(150, 70, .14, { type: 'square', vol: .06 * v }); noise(.1, { pitch: 600, vol: .35 * v }); if (Math.random() < .5) sound.bells(); };
+    place();
+    loop(svg, t => {
+      const dt = Math.min(.05, t - then); then = t;
+      const before = Math.floor(phase); phase += dt * pace;
+      if (pace && Math.floor(phase) !== before) bonk();
+      const k = phase * Math.PI, l = Math.max(0, Math.sin(k)), r = Math.max(0, -Math.sin(k)), moving = Math.min(1, pace);
+      pose(armL, { x: -165, y: -100 - 36 * l * moving, r: -7 * l * moving }); pose(armR, { x: 165, y: -100 - 36 * r * moving, r: 7 * r * moving });
+      pose(hero, { r: 2.500 * Math.sin(k) * moving });
+      pose(beam, { r: 14 * Math.sin(t * 1.300) });
+      bulbs.forEach((b, i) => { if (!b.dataset.dead) b.style.opacity = Math.sin(t * 5 + i * 2.300) > -.3 ? 1 : .35; });
+    });
+    const crawl = (to, ms) => { pace = 2.600; const from = p; return tween(ms, t => { p = from + (to - from) * t; place(); }).then(() => { pace = 0; }); };
+
+    await sleep(300);
+    await crawl(.5, 2600);
+
+    // A bulb catches on a seam and pops. He winces, shrugs, and keeps going.
+    const dead = bulbs[bulbs.length - 4];
+    dead.dataset.dead = 1; dead.style.opacity = 1; dead.setAttribute('fill', '#6b6f75'); dead.style.filter = 'none';
+    sound.pop();
+    const spark = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    spark.setAttribute('d', 'M0 13L-16 0M0 13L16 0M0 13V34M0 13L-18 20M0 13L18 20'); spark.setAttribute('stroke', '#ffd65a'); spark.setAttribute('stroke-width', '4');
+    dead.after(spark);
+    show(svg.get('eyes'), false); show(svg.get('squint'));
+    await sleep(250); spark.remove();
+    await sleep(350);
+    show(svg.get('squint'), false); show(svg.get('eyes'));
+    await glide(hero, { y: hero.pose.y - 10 }, 160); await glide(hero, { y: hero.pose.y + 10 }, 200);
+    await sleep(250);
+    await crawl(1, 2400);
+    await sleep(250);
+
+    // Made it
+    talk(hero, true);
+    voice([260, 560, 700, 470], .5, { vol: .5, throat: 1300 }); voice([330, 300, 380, 280, 250], .7, { vol: .4, throat: 1100, at: .55 });
+    sound.bells();
+    await say(svg, 'Yippee! It’s Christmas!', 200, 140, { size: 30, fill: '#ffd65a', ms: 1300, r: -4 });
+    talk(hero, false);
+
+    // He tugs the tag off the lights, winks, and flicks it to you
+    sound.click();
+    await glide(tag, { y: 164, r: -6 }, 110); await glide(tag, { y: 140, r: 4 }, 140);
+    show(svg.get('eyes').querySelector('.irisR'), false); show(svg.get('eyes').querySelector('.pupilR'), false); show(svg.get('eyes').querySelector('.glintR'), false);
+    svg.get('eyes').children[1].style.display = 'none';
+    show(svg.get('wink')); pose(svg.get('browR'), { y: 8 });
+    voice([300, 360, 280, 340, 250], .8, { vol: .4, throat: 1100 });
+    say(svg, 'This one’s for you!', 200, 150, { size: 30, ms: 1100, r: 3 });
+    await sleep(900);
+    sound.twang();
+    await glide(tag, { x: 30, y: 40, r: -40, s: 2.600 }, 260, EASE.out);
+    return handOver(svg.get('mini'));
   }
 });

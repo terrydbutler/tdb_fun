@@ -60,6 +60,24 @@ const TONGUE = (() => {
   return `polygon(${[...top, ...side.slice(1).map(p => p[0]), '100% 100%', '0 100%', ...side.slice(1).reverse().map(p => p[1])].join(', ')})`;
 })();
 
+// Knitting for the sweater tag: each letter is one V-shaped stitch in that colour
+const YARN = { W: '#f3ecd8', R: '#d0213a', G: '#2f9a4a', B: '#8a5a2c', D: '#26302a' };
+const knit = (rows, cell) => svgUrl(`width='${rows[0].length * cell}' height='${rows.length * cell}'`, rows.map((row, r) => [...row].map((ch, c) => {
+  if (ch === '.') return '';
+  const y = (r + .5) * cell, a = (c + .3) * cell, b = (c + .7) * cell, rx = cell * .26, ry = cell * .46;
+  return `<g fill='${YARN[ch]}'><ellipse cx='${a}' cy='${y}' rx='${rx}' ry='${ry}' transform='rotate(-28 ${a} ${y})'/><ellipse cx='${b}' cy='${y}' rx='${rx}' ry='${ry}' transform='rotate(28 ${b} ${y})'/></g>`;
+}).join('')).join(''));
+const KNIT_LETTERS = { H: ['W...W', 'W...W', 'W...W', 'WWWWW', 'W...W', 'W...W', 'W...W'], O: ['.WWW.', 'W...W', 'W...W', 'W...W', 'W...W', 'W...W', '.WWW.'], ' ': ['..', '..', '..', '..', '..', '..', '..'] };
+const knitWords = words => Array.from({ length: 7 }, (_, r) => [...words].map(ch => KNIT_LETTERS[ch][r]).join('.'));
+const SWEATER = {
+  ground: knit(['D.', '.D'], 6),
+  band: knit(['GGGGGG', 'W.....', '.W...W', '..W.W.', '...W..', 'RRRRRR'], 5),
+  words: knit(knitWords('HO HO HO'), 6),
+  flake: knit(['...W...', '.W.W.W.', '..WWW..', 'WWW.WWW', '..WWW..', '.W.W.W.', '...W...', '.......', '.......', '.......', '.......'], 4),
+  trees: knit(['...G.....', '..GGG....', '.GGGGG...', '..GGG....', '.GGGGG...', 'GGGGGGG..', '...B.....'], 4),
+  feet: knit(['.RR.........', 'RRRR....RR..', 'RRRR...RRRR.', '.RR....RRRR.', '........RR..', '.RR.........', '.RR.....RR..', '........RR..'], 3)
+};
+
 const LOOKS = {
   // A parcel that should never have been posted
   box: {
@@ -416,6 +434,31 @@ const LOOKS = {
       <svg class="edges" width="100%" height="48"><line x1="50%" y1="2.500" x2="0" y2="48" stroke="#ff8cc6" stroke-width="5" stroke-linecap="round"/><line x1="50%" y1="2.500" x2="100%" y2="48" stroke="#ff8cc6" stroke-width="5" stroke-linecap="round"/></svg>
       ${lightString('ne', [10, 0], [70, 80], [150, 120])}${lightString('sw', [18, 6], [66, 116], [150, 134])}`,
     mini: `<path d="M-16-12L0-27L16-12V26H-16Z" fill="#170f24" stroke="#ff8cc6" stroke-width="3"/><circle cy="-13" r="3.500" fill="none" stroke="#ffe066" stroke-width="2"/><path d="M-8 2H8M-8 10H8" stroke="#8ff5ff" stroke-width="2.500"/>`
+  },
+  // An ugly Christmas sweater, knitted with HO HO HO, snowflakes, trees and crawling footprints
+  duct: {
+    css: `& { padding: 124px clamp(48px, 14vw, 58px) 132px; color: #f3ecd8; }
+      & .body { border-radius: 18px; background: ${SWEATER.ground} 0 0 / 12px 12px, #18211c; box-shadow: inset 0 0 34px #000a; }
+      & .band { left: 0; right: 0; height: 30px; background: ${SWEATER.band} 0 0 / 30px 30px repeat-x; }
+      & .bandTop { top: 12px; }
+      & .bandBottom { bottom: 12px; transform: scaleY(-1); }
+      & .words { top: 54px; left: 26px; right: 26px; height: 44px; background: ${SWEATER.words} center / contain no-repeat; }
+      & .flakes { top: 112px; bottom: 116px; width: 28px; background: ${SWEATER.flake} center top / 28px 44px repeat-y; }
+      & .flakesL { left: 12px; }
+      & .flakesR { right: 12px; }
+      & .trees { bottom: 78px; left: 22px; right: 22px; height: 28px; background: ${SWEATER.trees} center / 36px 28px repeat-x; }
+      & .feet { bottom: 48px; left: 22px; right: 22px; height: 24px; background: ${SWEATER.feet} center / 36px 24px repeat-x; }
+      & .panel { top: 108px; bottom: 112px; left: 46px; right: 46px; border: 2px dashed #f3ecd870; border-radius: 12px; background: #0000002a; }
+      & .label { color: #d8cfb4; }
+      & .to, & .from { color: #fff6df; font-family: ${BOLD}; letter-spacing: .03em; }
+      & .msg { border-color: #d0213a; border-style: dashed; }
+      & #again { background: #d0213a; }
+      & #demo { color: #f3ecd8; }`,
+    art: `<div class="body"></div><div class="band bandTop"></div><div class="words"></div><div class="flakes flakesL"></div><div class="flakes flakesR"></div>
+      <div class="panel"></div><div class="trees"></div><div class="feet"></div><div class="band bandBottom"></div>`,
+    mini: `<rect x="-16" y="-24" width="32" height="50" rx="4" fill="#18211c" stroke="#f3ecd8" stroke-width="1.500"/><circle cy="-17" r="3" fill="none" stroke="#f3ecd8" stroke-width="1.500"/>
+      <path d="M-14-6l3.500 3.500 3.500-3.500 3.500 3.500 3.500-3.500 3.500 3.500 3.500-3.500 3.500 3.500 3.500-3.500" fill="none" stroke="#f3ecd8" stroke-width="1.800"/><rect x="-14" y="0" width="28" height="2.500" fill="#d0213a"/>
+      <path d="M0 4L7 15H-7Z" fill="#2f9a4a"/><path d="M-14 22l3.500-3.500 3.500 3.500 3.500-3.500 3.500 3.500 3.500-3.500 3.500 3.500 3.500-3.500 3.500 3.500" fill="none" stroke="#f3ecd8" stroke-width="1.800"/>`
   }
 };
 
