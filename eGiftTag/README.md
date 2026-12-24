@@ -96,8 +96,8 @@ A printed tag shows a QR code that opens the same gift as the NFC tag, so phones
 2. Tap **Add to print sheet**. Repeat for each gift. The sheet is kept in that browser until you clear it, so you can add gifts over several days.
 3. Tap **Print sheet** and print at 100% ("Actual size", not "Fit to page"), on Letter or A4. Each page holds six 2 × 3.5 inch tags.
 4. Print on card stock or heavy matte paper. Glossy paper can reflect light and make codes harder to scan.
-5. Cut along the dashed lines and punch the circle for the ribbon.
-6. **Scan every printed tag with a phone camera before you attach it.**
+5. Cut around the outside dashed line of each tag and punch the circle for the ribbon. Leave the small strip under each tag for now: it names the gift's To and From, even when the tag itself doesn't show them, so you can keep the tags straight.
+6. **Scan every printed tag with a phone camera before you attach it.** Then tie it to the gift the strip names, and snip the strip off along the ✂ line.
 7. If you are also using NFC, stick each tag's NFC sticker on the back of its printed tag. Write the same gift's link to both.
 
 The code is printed a little smaller when the From name or the message is on the tag. A message too long for the tag is cut short with "…", and the maker says so. A long message also makes a dense code that is harder to scan, and the maker warns when that happens. To fix either, shorten the message or untick it.
