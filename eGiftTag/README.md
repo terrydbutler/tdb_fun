@@ -93,10 +93,11 @@ The tag needs no battery: the phone powers it while it reads.
 A printed tag shows a QR code that opens the same gift as the NFC tag, so phones without NFC can scan it with their camera.
 
 1. Fill in `maker.html` for a gift. Under **Printed tag**, choose what the tag shows: the To name, the From name and the message. All three start ticked; untick any you want to keep secret until the gift is opened. With none ticked, the tag says "Merry Christmas!".
+   To help you keep track, you can also fill in **What the gift is** ("Red scarf"). It is printed only on the snip-off strip under the tag, never on the tag itself, and it is not put in the link, so it never shows when the gift is opened.
 2. Tap **Add to print sheet**. Repeat for each gift. The sheet is kept in that browser until you clear it, so you can add gifts over several days.
 3. Tap **Print sheet** and print at 100% ("Actual size", not "Fit to page"), on Letter or A4. Each page holds six 2 × 3.5 inch tags.
 4. Print on card stock or heavy matte paper. Glossy paper can reflect light and make codes harder to scan.
-5. Cut around the outside dashed line of each tag and punch the circle for the ribbon. Leave the small strip under each tag for now: it names the gift's To and From, even when the tag itself doesn't show them, so you can keep the tags straight.
+5. Cut around the outside dashed line of each tag and punch the circle for the ribbon. Leave the small strip under each tag for now: it names the gift's To and From, even when the tag itself doesn't show them, and what the gift is if you filled that in, so you can keep the tags straight.
 6. **Scan every printed tag with a phone camera before you attach it.** Then tie it to the gift the strip names, and snip the strip off along the ✂ line.
 7. If you are also using NFC, stick each tag's NFC sticker on the back of its printed tag. Write the same gift's link to both.
 
@@ -135,7 +136,7 @@ The site is plain HTML, CSS and JavaScript files served as they are by GitHub Pa
 | Where | What | How long |
 |---|---|---|
 | The NFC tag or the printed QR code | The gift's link, with the gift details scrambled inside it | Until the tag is rewritten or thrown away |
-| The browser you used for `maker.html` | The print sheet: each queued tag's link, the names and messages shown on it | Until you tap **Clear sheet** or clear the browser's site data |
+| The browser you used for `maker.html` | The print sheet: each queued tag's link, its names and message, and what the gift is if you filled that in. What the gift is is kept only here and on the printed strip, never in a link | Until you tap **Clear sheet** or clear the browser's site data |
 | Your clipboard | The last link you copied | Until you copy something else |
 | The browser on a phone that opens a gift | The link, in that browser's history like any page visited | Until the history is cleared |
 | Your own browser, if you turn on giver mode | Only that giver mode is on: the word "on", no gift details | Until you turn it off, or Safari clears it after about a week without a gift page being opened |
