@@ -38,6 +38,14 @@ button:disabled { opacity: .45; cursor: default; }
 #sheetList li button { padding: 6px 12px; font: inherit; font-size: .9rem; color: #b3122b; background: #fff; border: 1px solid #b3122b; border-radius: 6px; cursor: pointer; }
 #sheetEmpty { font-weight: 400; color: #7a5a4d; }
 
+/* Checking tags */
+#checkResult { margin-top: 10px; padding: 14px 16px; border-radius: 8px; background: #fff; border: 2px solid #14603a; }
+#checkResult.bad { border-color: #b3122b; color: #a30f26; font-weight: 600; }
+#checkResult dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; }
+#checkResult dt { font-weight: 700; color: #7a5a4d; }
+#checkResult dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+#giverLink { overflow-wrap: anywhere; }
+
 /* One printed tag: 2 × 3.5 inches, cut along the dashed line */
 .ptag { width: 2in; height: 3.5in; padding: .09in; border: 1px dashed #aaa; background: #fff; color: #3a1a14; flex: none; }
 .ptag > div { height: 100%; border: 2.5px solid #b3122b; border-radius: .12in; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; text-align: center; padding: .06in .1in; }
@@ -107,6 +115,15 @@ button:disabled { opacity: .45; cursor: default; }
 <p id="sheetEmpty">No tags yet.</p>
 <div class="row"><button id="print">Print sheet</button><button id="clear">Clear sheet</button></div>
 <p><small>Print at 100% size ("Actual size", not "Fit to page"), six tags to a page. Cut along the dashed lines, punch the circle for the ribbon, and stick the NFC tag on the back.</small></p>
+
+<h2>Check your tags</h2>
+<p><small>Make sure each tag is going on the right gift, without unwrapping it.</small></p>
+<label class="tick"><input id="giver" type="checkbox"> Giver mode: tags I tap or scan in this browser show what they say instead of unwrapping</label>
+<p><small>Other phones still unwrap tags as normal. On an iPhone, tags and QR codes open in Safari, so turn this on in Safari; from another browser, open <a id="giverLink"></a> in Safari instead. Turn it off when you're done, so nobody using this phone sees the gifts. Safari may turn it off by itself if no gift page is opened for about a week.</small></p>
+<h3>Check a link</h3>
+<label>Paste a tag's link <small>For example, from NFC Tools' Read screen.</small>
+  <textarea id="checkText" rows="3" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></label>
+<div id="checkResult" aria-live="polite" hidden></div>
 </main>
 <div id="sheet"></div>
 <script src="taglink.js"></script>
@@ -131,6 +148,7 @@ function update() {
   $('size').className = url.length > MAX ? 'warn' : '';
   $('local').hidden = /^https:\/\/(?!localhost)/.test(base);
   $('copy').textContent = 'Copy link';
+  showGiverLink();
   showPrinted(tag, url, base, query, url.length > MAX);
 }
 
@@ -196,6 +214,28 @@ $('add').onclick = () => {
 $('sheetList').onclick = e => { const i = e.target.dataset.i; if (i !== undefined) { sheet.splice(+i, 1); showSheet(); } };
 $('clear').onclick = () => { if (confirm('Remove all the tags from the print sheet?')) { sheet.length = 0; showSheet(); } };
 $('print').onclick = () => window.print();
+
+/* ---------- Checking tags ---------- */
+$('giver').checked = giverMode();
+$('giver').onchange = () => { $('giver').checked = setGiverMode($('giver').checked); };
+function showGiverLink() {
+  const base = $('base').value.trim(), link = (base.startsWith('file:') ? base + 'index.html' : base) + '?giver=on';
+  $('giverLink').href = $('giverLink').textContent = link;
+}
+// textContent, not innerHTML, so nothing pasted can run as code
+$('checkText').oninput = () => {
+  const read = tagFromText($('checkText').value), box = $('checkResult');
+  box.hidden = !read;
+  if (!read) return;
+  box.classList.toggle('bad', !read.tag);
+  if (!read.tag) { box.textContent = read.damaged ? 'This isn’t a gift tag link, or it is damaged. Copy the whole link and try again.' : 'This isn’t a gift tag link, or it has no gift details. Copy the whole link and try again.'; return; }
+  const dl = document.createElement('dl');
+  for (const [label, value] of describeTag(read.tag)) {
+    const dt = document.createElement('dt'), dd = document.createElement('dd');
+    dt.textContent = label; dd.textContent = value; dl.append(dt, dd);
+  }
+  box.replaceChildren(dl);
+};
 showSheet();
 document.querySelectorAll('input, textarea, select').forEach(el => el.addEventListener('input', update));
 

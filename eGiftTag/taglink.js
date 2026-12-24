@@ -57,3 +57,45 @@ function lockedUntil(now = new Date()) {
   const christmas = new Date(now.getFullYear(), 11, 25);
   return now >= new Date(now.getFullYear(), 10, 1) && now < christmas ? christmas : null;
 }
+
+/* ---------- Giver mode: check a tag before it goes on a gift ----------
+   Turned on in maker.html, or with index.html?giver=on. It is kept in this browser's local storage
+   (never a cookie, so it is not sent anywhere), and while it is on, opening any gift link here shows
+   what the tag says instead of playing it. */
+const GIVER_KEY = 'giftGiverMode';
+function giverMode() {
+  try { return localStorage.getItem(GIVER_KEY) === 'on'; } catch (e) { return false; }
+}
+function setGiverMode(on) {
+  try { if (on) localStorage.setItem(GIVER_KEY, 'on'); else localStorage.removeItem(GIVER_KEY); } catch (e) {}
+  return giverMode();
+}
+
+// Reads a gift from link parameters: the scrambled ?g= form, or the older readable one.
+// Returns { tag, damaged }; tag is null when the link holds no gift details at all.
+function tagFromParams(params) {
+  if (params.has('g')) { const tag = decodeTag(params.get('g')); return { tag, damaged: !tag }; }
+  const text = key => (params.get(key) || '').trim();
+  const tag = { t: text('t'), f: text('f'), m: text('m'), a: text('a'), l: text('l'), open: false };
+  return { tag: tag.t || tag.f || tag.m ? tag : null, damaged: false };
+}
+
+// Reads whatever was pasted: a whole link, or just the scrambled value after g=
+function tagFromText(text) {
+  text = text.trim();
+  if (!text) return null;
+  if (/^[A-Za-z0-9_-]+$/.test(text)) { const tag = decodeTag(text); return { tag, damaged: !tag }; }
+  try { return tagFromParams(new URL(/^[a-z]+:/i.test(text) ? text : 'https://' + text).searchParams); }
+  catch (e) { return { tag: null, damaged: true }; }
+}
+
+// A gift in plain words, as [label, value] rows
+function describeTag(tag) {
+  const named = ANIMATIONS.find(([code]) => code === tag.a);
+  const rows = [['To', tag.t || '(no name)'], ['From', tag.f || '(no name)']];
+  if (tag.l) rows.push(['Wording above From', tag.l]);
+  rows.push(['Message', tag.m || '(none: the tag says “Merry Christmas!”)'],
+    ['Animation', named ? named[1] : tag.a ? `${tag.a} (not one of the animations, so a random one plays)` : 'Surprise me (random)'],
+    ['Opens', tag.open ? 'Right away' : 'On Christmas Day, with a countdown from November 1']);
+  return rows;
+}

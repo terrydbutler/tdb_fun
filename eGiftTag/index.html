@@ -69,6 +69,21 @@ svg { display: block; width: 100%; overflow: visible; }
 .picking #intro { padding-bottom: 96px; }
 #demo select { display: block; width: 100%; margin-top: 6px; padding: 11px; font: 1rem Georgia, "Noto Serif", serif; color: #3a1a14; background: #fff; border: 2px solid #14603a; border-radius: 10px; }
 
+/* Giver mode: what a tag says, shown instead of unwrapping it */
+#check { position: fixed; inset: 0; z-index: 8; overflow-y: auto; display: flex; padding: 24px 18px; background: #0a1233f2; }
+.checkCard { margin: auto; width: 100%; max-width: 420px; padding: 22px 22px 18px; border-radius: 18px; background: #fff8e7; color: #3a1a14; border: 4px solid #14603a;
+  font: 1rem/1.45 system-ui, -apple-system, Roboto, sans-serif; box-shadow: 0 18px 50px #000a; }
+.checkCard h1 { font: bold 1.5rem Georgia, "Noto Serif", serif; color: #14603a; margin-bottom: 12px; }
+.checkCard.bad h1 { color: #b3122b; }
+.checkCard dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin: 0 0 14px; }
+.checkCard dt { font-weight: 700; color: #7a5a4d; }
+.checkCard dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.checkCard dd.big { font: bold 1.35rem Georgia, "Noto Serif", serif; color: #b3122b; }
+.checkCard p { font-size: .92rem; color: #5a3a2d; margin-bottom: 14px; }
+.checkCard button { display: block; width: 100%; margin-top: 10px; padding: 13px; border-radius: 10px; font-weight: 700; border: 2px solid #14603a; }
+#checkPlay { background: #14603a; color: #fff; }
+#checkOff, #checkClose { background: #fff; color: #14603a; }
+
 /* Scene pieces */
 .full { position: absolute; top: 0; bottom: 0; left: 0; right: 0; }
 .full svg { height: 100%; }
@@ -94,6 +109,17 @@ svg { display: block; width: 100%; overflow: visible; }
     <button id="again">Play another one</button>
   </div>
 </main>
+
+<div id="check" hidden>
+  <div class="checkCard" id="checkCard" role="dialog" aria-labelledby="checkTitle">
+    <h1 id="checkTitle"></h1>
+    <dl id="checkRows"></dl>
+    <p id="checkNote"></p>
+    <button id="checkPlay">Play it anyway</button>
+    <button id="checkClose">Close</button>
+    <button id="checkOff">Turn off giver mode on this phone</button>
+  </div>
+</div>
 
 <script src="confetti.js"></script>
 <script src="taglink.js"></script>
@@ -351,6 +377,39 @@ $('intro').onclick = () => {
   if (!calm) $('introGift').animate([0, -8, 8, -8, 8, 0].map(x => ({ transform: `translateX(${x}px)` })), 350);
 };
 $('again').onclick = () => demo ? playPicked() : play();
+
+/* ---------- Giver mode: show what this tag says instead of unwrapping it ----------
+   Only on a phone where the giver turned it on (see taglink.js); everyone else unwraps as normal.
+   index.html?giver=on or ?giver=off switches it, for the browser that tags open in. */
+const switching = params.has('giver');
+if (switching) setGiverMode(params.get('giver') !== 'off');
+function showCheck() {
+  const on = giverMode(), bad = !switching && (damaged || empty);
+  $('checkCard').classList.toggle('bad', bad);
+  $('checkTitle').textContent = switching ? (on ? 'Giver mode is on' : 'Giver mode is off')
+    : damaged ? 'This tag’s link is damaged' : empty ? 'This tag has no gift details' : 'This tag says';
+  // textContent, not innerHTML, so nothing in a URL can run as code
+  $('checkRows').replaceChildren(...(switching || bad ? [] : describeTag(tag)).flatMap(([label, value]) => {
+    const dt = document.createElement('dt'), dd = document.createElement('dd');
+    dt.textContent = label; dd.textContent = value;
+    if (label === 'To' && tag.t) dd.className = 'big';
+    return [dt, dd];
+  }));
+  $('checkNote').textContent = switching
+    ? on ? 'Tap or scan a tag with this phone to see what it says, without unwrapping it. Other phones still unwrap tags as normal. Turn this off when you’re done, so nobody using this phone sees the gifts.'
+      : 'Tags unwrap as normal on this phone again.'
+    : damaged ? 'Write this tag again from the link maker.'
+    : empty ? 'This link has no names or message. Write the tag again from the link maker.'
+    : 'You’re seeing this because giver mode is on in this browser. Other phones unwrap tags as normal.';
+  $('checkPlay').hidden = switching || bad;
+  $('checkClose').hidden = !switching;
+  $('checkOff').hidden = !on;
+  $('check').hidden = false;
+}
+$('checkPlay').onclick = () => { $('check').hidden = true; play(tag.a); };
+$('checkClose').onclick = () => { $('check').hidden = true; };
+$('checkOff').onclick = () => { setGiverMode(false); $('check').hidden = true; };
+if (!demo && (switching || giverMode())) showCheck();
 $('again').hidden = calm;
 
 // Plays the chosen animation and lines up the one after it, so pressing Play repeatedly goes in order
