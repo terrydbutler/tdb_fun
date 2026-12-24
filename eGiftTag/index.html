@@ -63,6 +63,11 @@ svg { display: block; width: 100%; overflow: visible; }
 #again { margin-top: 20px; padding: 12px 24px; border-radius: 99px; background: #14603a; color: #fff; font-size: 1.05rem; transition: opacity .4s; }
 #again:disabled { opacity: .35; cursor: default; }
 #demo { display: block; margin-top: 20px; }
+/* Skip: straight to the tag, while an animation plays */
+#skip { position: fixed; z-index: 7; right: max(16px, env(safe-area-inset-right)); bottom: max(18px, calc(env(safe-area-inset-bottom) + 10px));
+  padding: 10px 20px; border-radius: 99px; background: #0a1233b3; color: #fff8e7; border: 1.5px solid #fff8e780; font-size: 1.05rem;
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: skipIn .3s both; }
+@keyframes skipIn { from { opacity: 0; } }
 /* In the demo, the menu starts on the first screen, under the gift, and moves onto the tag after the first animation */
 #introPick { position: fixed; z-index: 7; left: 0; right: 0; bottom: max(5vh, 18px); display: flex; justify-content: center; padding: 0 20px; }
 #introPick #demo { width: min(100%, 340px); margin: 0; color: #fff; font-size: 1.05rem; text-shadow: 0 2px 8px #000a; }
@@ -97,6 +102,7 @@ svg { display: block; width: 100%; overflow: visible; }
 
 <button id="intro"><span class="prompt" id="above">Who is this for?</span><span id="introGift"></span><span class="prompt" id="below">Tap to unwrap</span></button>
 <div id="introPick" hidden></div>
+<button id="skip" hidden>Skip ›</button>
 
 <main id="reveal" hidden>
   <div class="card" id="card" tabindex="-1">
@@ -130,7 +136,10 @@ const stage = $('stage');
 const COLORS = ['#e11d3f', '#f5c542', '#1f9d55', '#ffffff', '#4aa8ff'];
 
 /* ---------- Helpers ---------- */
-const sleep = ms => new Promise(done => setTimeout(done, ms));
+// Each animation that plays gets the next run number. Skipping moves on to a new run, and the waits and
+// tweens of the old one then never finish, so the skipped animation simply stops where it was.
+let run = 0;
+const sleep = ms => { const mine = run; return new Promise(done => setTimeout(() => { if (run === mine) done(); }, ms)); };
 const rand = (min, max) => min + Math.random() * (max - min);
 
 // Adds an element to a parent (the stage by default) and returns it.
@@ -171,9 +180,11 @@ const GIFT = `<div class="lid"><svg viewBox="0 0 200 100">
 
 // Calls draw(0 to 1) on every frame, for things CSS can't animate.
 function tween(ms, draw) {
+  const mine = run;
   return new Promise(done => {
     const began = performance.now();
     requestAnimationFrame(function step(now) {
+      if (run !== mine) return;
       const t = Math.max(0, Math.min(1, (now - began) / ms));
       draw(t);
       if (t < 1) requestAnimationFrame(step); else done();
@@ -283,6 +294,12 @@ function jingle() {
     t += beats * ms / 1000;
   }
 }
+// The animation's sound effects all go through one volume control, so skipping can silence them
+let sfx;
+function sfxOut() {
+  if (!sfx) { sfx = audio.createGain(); sfx.connect(audio.destination); }
+  return sfx;
+}
 // Fades out a tune that is still going when the next animation starts
 function hushJingle() {
   if (chimes) chimes.gain.setTargetAtTime(0, audio.currentTime, .08);
@@ -317,7 +334,7 @@ for (let i = 0; i < 60; i++) {
 }
 
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-let playing = false;
+let playing = false, skip = null;
 async function play(forced) {
   if (playing) return;
   playing = true;
@@ -337,8 +354,14 @@ async function play(forced) {
   try {
     const name = calm ? '' : demo ? forced : choose(forced);
     try { dressCard(name); } catch (e) { console.error(e); }     // each animation has its own tag design
-    if (name) start = await scenes[name]();
+    if (name) {
+      sfx = null;           // a fresh volume control for this animation's sounds
+      $('skip').hidden = false;
+      const skipped = new Promise(done => { skip = done; });
+      start = await Promise.race([scenes[name](), skipped]);
+    }
   } catch (e) { console.error(e); }     // whatever happens, still show the tag
+  $('skip').hidden = true; skip = null;
   $('again').disabled = true;
   $('reveal').hidden = false;
   $('reveal').scrollTop = 0;
@@ -377,6 +400,16 @@ $('intro').onclick = () => {
   if (!calm) $('introGift').animate([0, -8, 8, -8, 8, 0].map(x => ({ transform: `translateX(${x}px)` })), 350);
 };
 $('again').onclick = () => demo ? playPicked() : play();
+// Straight to the tag: stop the animation, hush its sounds, clear the stage and calm the snow
+$('skip').onclick = () => {
+  if (!skip) return;
+  run++;
+  if (sfx) { sfx.gain.setTargetAtTime(0, audio.currentTime, .05); sfx = null; }
+  stage.innerHTML = '';
+  snow.level = .12;
+  bigConfetti();
+  skip(null);
+};
 
 /* ---------- Giver mode: show what this tag says instead of unwrapping it ----------
    Only on a phone where the giver turned it on (see taglink.js); everyone else unwraps as normal.

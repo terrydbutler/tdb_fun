@@ -115,7 +115,7 @@ function tone(from, until, seconds, { type = 'sine', vol = .1, at = 0 } = {}) {
   osc.frequency.exponentialRampToValueAtTime(until, t + seconds);
   gain.gain.setValueAtTime(vol, t);
   gain.gain.exponentialRampToValueAtTime(.0001, t + seconds);
-  osc.connect(gain); gain.connect(audio.destination);
+  osc.connect(gain); gain.connect(sfxOut());
   osc.start(t); osc.stop(t + seconds);
 }
 function noise(seconds, { pitch = 800, vol = .3, at = 0 } = {}) {
@@ -125,7 +125,7 @@ function noise(seconds, { pitch = 800, vol = .3, at = 0 } = {}) {
   for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 2);
   const source = audio.createBufferSource(), filter = audio.createBiquadFilter(), gain = audio.createGain();
   source.buffer = buffer; filter.type = 'lowpass'; filter.frequency.value = pitch; gain.gain.value = vol;
-  source.connect(filter); filter.connect(gain); gain.connect(audio.destination);
+  source.connect(filter); filter.connect(gain); gain.connect(sfxOut());
   source.start(t);
 }
 // An animal voice: a buzzy tone that glides through several pitches, shaped like a throat
@@ -145,7 +145,7 @@ function voice(pitches, seconds, { vol = .3, at = 0, warble = 0, throat = 1000 }
     shiver.connect(depth); depth.connect(osc.frequency);
     shiver.start(t); shiver.stop(t + seconds);
   }
-  osc.connect(filter); filter.connect(gain); gain.connect(audio.destination);
+  osc.connect(filter); filter.connect(gain); gain.connect(sfxOut());
   osc.start(t); osc.stop(t + seconds);
 }
 const sound = {
